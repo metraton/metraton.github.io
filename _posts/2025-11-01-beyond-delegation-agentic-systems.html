@@ -1,0 +1,516 @@
+---
+layout: bilingual
+title: "Beyond Delegation: Orchestrating Controlled Agentic Systems"
+title_en: "Beyond Delegation: Orchestrating Controlled Agentic Systems"
+title_es: "M&aacute;s All&aacute; de la Delegaci&oacute;n: Orquestando Sistemas Ag&eacute;nticos Controlados"
+post_title_es: "M&aacute;s All&aacute; de la Delegaci&oacute;n: Orquestando Sistemas Ag&eacute;nticos Controlados"
+date: 2025-11-01
+terminal_title: "jaguilar@github:~/posts$ cat beyond-delegation"
+terminal_title_es: "jaguilar@github:~/posts$ cat beyond-delegation"
+excerpt: "In software engineering, an object that does everything ends up doing nothing well. Why should it be different with agents?"
+excerpt_es: "En ingenier&iacute;a de software, un objeto que hace todo termina sin hacer nada bien. &iquest;Por qu&eacute; deber&iacute;a ser diferente con agentes?"
+---
+
+      <div class="bilingual-content" lang="en" data-lang-section="en">
+        <h1>Beyond Delegation: Orchestrating Controlled Agentic Systems</h1>
+        <p class="subtitle">How I moved from delegating command execution with AI to designing a complete agentic system with orchestration, context, and layered security.</p>
+
+        <p><strong>Author:</strong> Jorge Aguilar · <strong>Date:</strong> November 2025 · <strong>Connection:</strong> Continuation of "Context Design &amp; Agentic Deployment"</p>
+
+        <hr />
+
+        <p>In my previous article, I shared how Spec-Kit—a structured planning framework—along with 5 specialized agents, successfully deployed four applications from scratch in an agentic approach. Containerized applications, verified IaC infrastructure, and GitOps deployments. The system delivered.</p>
+
+        <p>But I was there the whole time: monitoring every step, intervening when the agent deviated, confirming every operation. I was using AI, yes, but I was still the manual operator. More than an autonomous system, it was like building a robot that still needed hand-holding.</p>
+
+        <p>That's where the dilemma appeared. On one hand, I was generating real value: deployed applications, fulfilled deliveries. On the other, each session revealed something new about agent architecture, <em>context engineering</em>, and intelligent orchestration. Was I really automating or just delegating commands? Between deep research, audits, and that recursive loop to continuously improve the system, it was hard to measure. I intuited, however, that the next step wasn't "more agents," but <strong>more orchestration and more control</strong>. That's what this article is about.</p>
+
+        <hr />
+
+        <!-- Chapter 1 -->
+        <section class="chapter" id="ch-1-en">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Chapter 1: Architecture</h2>
+              <h3>Recursive Self-Improvement in Action</h3>
+              <blockquote>In software engineering, an object that does everything ends up doing nothing well. Why should it be different with agents?</blockquote>
+              <p>The problem was deeper than just dividing responsibilities. Creating specialized subagents and isolating them wasn't enough. I needed an orchestrator: someone who knew the complete workflow, who understood how and when to call each specialist. A conductor who knew the score.</p>
+              <p>That's when an intense research process began: audit sessions and improvement of the system itself with Claude Code, Codex, and other LLMs. I relied on deep AI-guided searches to detect orchestration and workflow patterns, study context engineering and multi-agent systems, analyze GitHub repositories, and learn from real experiences on Reddit and technical articles. <em>Recursive self‑improvement</em> in action.</p>
+              <p>This research led me to a completely different architecture. If I wanted to go beyond delegating tasks, I needed to put the orchestrator at the center.</p>
+              <h3>The 5 specialists and their reason for being</h3>
+              <ul>
+                <li><strong>terraform-architect</strong>: Infrastructure as code (GCP/AWS resources).</li>
+                <li><strong>gitops-operator</strong>: Kubernetes/Flux deployments.</li>
+                <li><strong>gcp-troubleshooter</strong>: GCP diagnostics (read-only).</li>
+                <li><strong>aws-troubleshooter</strong>: AWS diagnostics (read-only).</li>
+                <li><strong>devops-developer</strong>: Build/test/CI‑CD at the application layer.</li>
+                <li><strong>claude-code (the orchestrator)</strong>: Reads <code>project-context.json</code>, generates <em>context contracts</em>, executes semantic routing, applies <em>security tiers</em>, manages <em>approval gates</em>, and keeps the source of truth updated.</li>
+              </ul>
+            </div>
+            <div class="chapter-diagram">
+              <pre>
+                          User Request
+                                ↓
+┌──────────────────────────────────────────────────────────────┐
+│                  CLAUDE CODE (Orchestrator)                  │
+└───────────────────────────────┬──────────────────────────────┘
+                                │
+                       Reads  → project-context.json
+                       Builds → context contract payload
+                                │
+┌──────────┬──────────┬──────────────┬──────────────┬──────────┐
+│terraform │ gitops   │     gcp      │     aws      │  devops  │
+│architect │ operator │troubleshooter│troubleshooter│developer │
+└────▲─────┴────▲─────┴──────▲───────┴──────▲───────┴────▲─────┘
+     │          │            │              │            │
+     └──────────┴────────────┴──────────────┴────────────┘
+                                │
+     Analyze → Plan → Ask User → Execute → Verify → Report
+                                │
+                                ↓
+┌──────────────────────────────────────────────────────────────┐
+│                       Live Environment                       │
+│         GKE | Cloud SQL/RDS | VPCs | K8s | Git repos         │
+└──────────────────────────────────────────────────────────────┘
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter 2 -->
+        <section class="chapter" id="ch-2-en">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Chapter 2: Project Context – The Source of Truth</h2>
+              <blockquote>The architecture was taking shape. But a fundamental piece remained: what do these agents work ON?</blockquote>
+              <p>Having 5 agents and an orchestrator didn't solve everything. There was another architectural problem: the system had to be agnostic. I couldn't <em>hardcode</em> configurations from a single client in the agent prompts. I needed a reusable framework that worked with multiple projects, multiple clients, multiple technology stacks. Each agent had to be able to work in any context without rewriting its "mental code."</p>
+              <p>The solution was to externalize all project knowledge. That's how <strong>Project Context</strong> was born.</p>
+              <h3>Project Context: one file, all the truth</h3>
+              <p><code>project-context.json</code> is the single source of truth (SSOT) for each project. One file per client/project. It contains everything the system needs to know:</p>
+              <ul>
+                <li><strong>project_details:</strong> Name, client, description, technology stack.</li>
+                <li><strong>terraform_infrastructure:</strong> Modules, variables, <em>outputs</em>, resource state.</li>
+                <li><strong>gitops_configuration:</strong> Git repositories, Kustomize structure, <em>overlays</em>.</li>
+                <li><strong>cluster_details:</strong> GKE/EKS clusters, namespaces, resources, pods.</li>
+                <li><strong>application_services:</strong> APIs, frontends, ports, states, dependencies.</li>
+                <li><strong>operational_guidelines:</strong> Project rules (don't use X, always validate Y).</li>
+              </ul>
+              <p>This file is the brain of the system and grows with each deploy: when <code>gitops-operator</code> deploys a new service or <code>terraform-architect</code> creates a database, both update <code>project-context.json</code>. The file evolves with the project.</p>
+            </div>
+            <div class="chapter-diagram">
+              <pre>
+Project Context (SSOT)
+┌─────────────────────────────────────────────┐
+│           project-context.json              │
+│ project_details                             │
+│ terraform_infrastructure                    │
+│ gitops_configuration                        │
+│ cluster_details                             │
+│ application_services                        │
+│ operational_guidelines                      │
+└──────────────────────┬──────────────────────┘
+                      │
+                      ↓
+[Step 1] Orchestrator interprets the request
+[Step 2] Chooses appropriate agent
+[Step 3] Loads project-context.json
+[Step 4] Filters only what's relevant for that agent
+[Step 5] Sends reduced context to agent
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter 3 -->
+        <section class="chapter" id="ch-3-en">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Chapter 3: Controlled Intelligence</h2>
+              <h3>Precise context, intelligent routing, firm guardrails</h3>
+              <blockquote>Agents do the work; the orchestrator decides the order, context, and limits.</blockquote>
+              <p>In this chapter I describe the pieces that give the system this capability: the router that interprets user intent, the context provider that translates <code>project-context.json</code> into just what's needed for each agent, and the <em>approval gate</em> that puts humans in critical decisions, all within a six-phase workflow.</p>
+
+              <h3>1. Agent Routing: from natural language to precise decision</h3>
+              <p><strong>The problem:</strong> I didn't want to force users to use reserved words or precise technical language. If someone says "terraform," obvious: invoke <code>terraform-architect</code>. But what about "I need a database," "Check the cluster," "The service isn't responding"?</p>
+              <p><strong>First version:</strong> simple keywords. If it detected "terraform" → <code>terraform-architect</code>. If it detected "kubernetes" → <code>gitops-operator</code>. It worked... until it didn't.</p>
+              <p><strong>Version 2 – intent analysis:</strong> Not just exact words, but synonyms and related concepts. "Storage" maps to infrastructure. "Logs" suggests shared resources. Semantic analysis using embeddings to compare the query with each agent's descriptions.</p>
+
+              <h3>2. Context Provider: the heart of the system</h3>
+              <p><strong>The problem:</strong> each agent needs different context, but <code>project-context.json</code> is large (30K+ tokens). Sending the entire file to each agent was inefficient, costly, and confusing.</p>
+              <blockquote>Too much context can be harmful to correct task execution, even if the agent starts from a "clean" context.</blockquote>
+              <p><strong>Solution:</strong> <em>Context Contracts</em>, the agents' API. Each agent declares what fields it needs; the orchestrator reads the contract, extracts only those sections from the project‑context, and builds an optimized payload. The agent receives exactly what it needs. Nothing more.</p>
+
+              <h3>3. Approval Gate: humans always in the loop</h3>
+              <p><strong>Philosophy:</strong> "Trust but verify". Agents can plan, analyze, and propose, but only humans can approve critical operations.</p>
+              <blockquote><strong>What is a critical operation?</strong> Tier T3: operations that modify state in production and are not easily reversible.</blockquote>
+            </div>
+            <div class="chapter-diagram">
+              <pre>
+User Query
+    ↓
+[Phase 1: Routing]
+    Agent Router → chooses agent
+    ↓
+[Phase 2: Context]
+    Context Provider → reduced payload
+    ↓
+[Phase 3: Planning]
+    Agent → Realization Package
+    ↓ HALT
+[Phase 4: Approval Gate]
+    Summary in human language
+    AskUserQuestion → Approve / Reject / Other
+    ├─ Approved? → continue
+    └─ Rejected? → HALT
+    ↓
+[Phase 5: Realization]
+    Execute + Verify
+    ↓
+[Phase 6: State Update]
+    update project-context.json
+    update tasks.md
+    report next steps
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter 4 -->
+        <section class="chapter" id="ch-4-en">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Chapter 4: Layered Security</h2>
+              <h3>Settings and permissions: security tiers and hooks</h3>
+              <blockquote>Automation rarely stops due to lack of capability; it almost always stops where our trust ends.</blockquote>
+              <p>The problem wasn't automation itself. It was that I was creating unnecessary friction where I didn't need it. A predictable workflow requires two simultaneous pillars:</p>
+              <p><strong>Agility</strong>, where risk is null (queries, validations).</p>
+              <p><strong>Control</strong>, where risk is irreversible (deployments, deletions).</p>
+              <p>Without this discrimination, you end up with noise or danger. <strong>Solution?</strong></p>
+
+              <h3>1. Security Tiers (T0–T3)</h3>
+              <p>I classified all operations into four risk levels: <strong>T0</strong> reads, <strong>T1</strong> validations, <strong>T2</strong> local changes/dry‑run, and <strong>T3</strong> operations that write to real environments and require Approval Gate.</p>
+
+              <h3>2. Hooks: the system's guardians</h3>
+              <p><strong>pre_tool_use.py:</strong> Intercepts all commands before execution and decides if it's safe before executing it.</p>
+              <p><strong>post_tool_use.py:</strong> Logs what happened after executing the command.</p>
+              <p><strong>subagent_stop.py:</strong> Every time an agent closes a session, it generates a complete report.</p>
+
+              <h3>3. Settings: Allow, Ask, Deny</h3>
+              <p>With tiers and hooks in place, the orchestrator was finally armored: any command passed through a filter before touching a real environment. It was time for agents to stop just executing commands for me; it was time to delegate complete tasks to them. For that I had to go to the root: edit the <code>.claude/settings.json</code> file.</p>
+              <p>There I define how Claude Code reacts to each command that comes from the prompt: <strong>Deny</strong> marks what should never be executed, <strong>Ask</strong> stops the flow and asks me for explicit confirmation for sensitive operations, and <strong>Allow</strong> lets safe reads and actions pass without friction.</p>
+              <p>The result is simple: the system's speed is no longer limited by what agents can do, but by what I decide to allow. When my confidence changes, I don't rewrite the entire system; I adjust the settings.</p>
+            </div>
+            <div class="chapter-diagram pre-split">
+              <div class="diagram-block tiers">
+                <pre>
+Security Tiers
+┌────┬───────────────┬─────────────────────────────┐
+│Tier│ Type          │ Quick example               │
+├────┼───────────────┼─────────────────────────────┤
+│ T0 │ Read‑Only     │ get, show, status           │
+│ T1 │ Validation    │ validate, lint, --dry‑run   │
+│ T2 │ Dry‑Run/Local │ plan, local edits           │
+│ T3 │ Write Ops     │ apply, push, deploy         │
+└────┴───────────────┴─────────────────────────────┘
+                </pre>
+              </div>
+              <div class="diagram-block flow">
+                <pre>
+Execution flow
+User prompt
+    ↓
+Settings (Allow / Ask / Deny)
+    ↓
+pre_tool_use.py   (security)
+    ↓
+Bash / command
+    ↓
+post_tool_use.py  (audit log)
+    ↓
+subagent_stop.py  (session report)
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <hr />
+
+        <!-- Synthesis -->
+        <section class="chapter" id="ch-5-en">
+          <h2>Chapter 5: Reflections, Synthesis, and the Path Forward</h2>
+          <h3>What Works, What Doesn't, and Why It Matters</h3>
+          <p>The tools are there. The guardrails are there. The system works. But building it taught me more about systems than about individual commands.</p>
+
+          <p>If I've learned anything in all this madness, it's that this new technology isn't about writing more software, but about <strong>designing behaviors</strong>: systems that make decisions with context, with guardrails, and with a human who understands why they trust them. Each iteration made me ask less "what code to write" and more "what decisions do I want the system to make, with what context and under what limits."</p>
+
+          <h3>Principles I take with me</h3>
+          <ul>
+            <li><strong>AI doesn't replace humans, it amplifies them.</strong> It allows me to explore more paths in less time, but that amplification only works if I maintain the same rigor I would have reviewing the work of a human team.</li>
+            <li><strong>Context is not an information dump.</strong> It's deciding what each agent needs to know, no more, no less. <code>project-context.json</code>, contracts, and the Context Provider exist so agents work with useful context, not noise.</li>
+            <li><strong>A clear workflow is worth more than "more intelligence."</strong> The six phases (routing, context, planning, approval, realization, update) matter more than having a larger model. Without clear phases, the system becomes unpredictable.</li>
+            <li><strong>Security is part of architecture, not a patch at the end.</strong> Tiers T0–T3, hooks, and Allow/Ask/Deny settings aren't "implementation details": they're the foundation for being able to trust a system that executes real commands in real environments.</li>
+            <li><strong>There's no final version, only versions good enough to learn something new.</strong> The system changes with each use. What matters isn't "closing it," but having the ability to observe it, measure it, and redesign it without fear.</li>
+          </ul>
+
+          <h3>What's next?</h3>
+          <p>The system is already packaged as NPM and ready for <code>npx</code>, but not yet published. What comes now is summarized in three fronts:</p>
+          <ul>
+            <li><strong>Deepen Clarify (Phase 0):</strong> improve ambiguity detection and automatic questions that guide the user.</li>
+            <li><strong>Rethink planning (Spec‑Kit and beyond):</strong> review how tasks and plans are born to better align them with the six-phase workflow and real agent usage.</li>
+            <li><strong>Make task management visible:</strong> explore whether the best option is to integrate JIRA/Linear or opt for a custom system that speaks the same language as the agents.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="bilingual-content" lang="es" data-lang-section="es" hidden>
+        <h1>M&aacute;s all&aacute; de la delegaci&oacute;n: Orquestando Sistemas Ag&eacute;nticos Controlados</h1>
+        <p class="subtitle">C&oacute;mo pas&eacute; de delegar la ejecuci&oacute;n de comandos con IA a dise&ntilde;ar un sistema ag&eacute;ntico completo con orquestaci&oacute;n, contexto y seguridad en capas.</p>
+
+        <p><strong>Autor:</strong> Jorge Aguilar · <strong>Fecha:</strong> Noviembre 2025 · <strong>Conexi&oacute;n:</strong> Continuaci&oacute;n de "Context Design &amp; Agentic Deployment"</p>
+
+        <hr />
+
+        <p>En mi art&iacute;culo anterior, compart&iacute; c&oacute;mo Spec-Kit—un framework de planificaci&oacute;n estructurada—junto con 5 agentes especializados, lograron desplegar cuatro aplicaciones desde cero de manera ag&eacute;ntica. Aplicaciones contenedorizadas, infraestructura en IaC verificada y despliegues GitOps. El sistema entreg&oacute;.</p>
+
+        <p>Pero yo estuve ah&iacute; todo el tiempo: monitoreando cada paso, interviniendo cuando el agente se desviaba, confirmando cada operaci&oacute;n. Usaba IA, s&iacute;, pero segu&iacute;a siendo el operador manual. M&aacute;s que un sistema aut&oacute;nomo, era como construir un robot que necesita que lo lleves de la mano.</p>
+
+        <p>Ah&iacute; apareci&oacute; la disyuntiva. Por un lado, generaba valor real: aplicaciones desplegadas, entregas cumplidas. Por el otro, cada sesi&oacute;n me revelaba algo nuevo sobre arquitectura de agentes, <em>context engineering</em> y orquestaci&oacute;n inteligente. &iquest;Estaba realmente automatizando o solo delegando comandos? Entre investigaciones profundas, auditor&iacute;as y ese loop recursivo para mejorar continuamente el sistema, era dif&iacute;cil medirlo. Intu&iacute;a, sin embargo, que el siguiente paso no era "m&aacute;s agentes", sino <strong>m&aacute;s orquestaci&oacute;n y m&aacute;s control</strong>. De eso trata este art&iacute;culo.</p>
+
+        <hr />
+
+        <!-- Capitulo 1 -->
+        <section class="chapter" id="ch-1-es">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Cap&iacute;tulo 1: Arquitectura</h2>
+              <h3>Recursive Self-Improvement en Acci&oacute;n</h3>
+              <blockquote>En ingenier&iacute;a de software, un objeto que hace todo termina no haciendo nada bien. &iquest;Por qu&eacute; deber&iacute;a ser diferente con agentes?</blockquote>
+              <p>El problema era m&aacute;s profundo que solo dividir responsabilidades. No bastaba con crear subagentes especializados y aislarlos. Necesitaba un orquestador: alguien que supiera el workflow completo, que entendiera c&oacute;mo y cu&aacute;ndo llamar a cada especialista. Un director de orquesta que conociera la partitura.</p>
+              <p>Ah&iacute; empez&oacute; un proceso intenso de investigaci&oacute;n: sesiones de auditor&iacute;a y mejora del propio sistema con Claude Code, Codex y otros LLMs. Me apoy&eacute; en b&uacute;squedas profundas guiadas por IA para detectar patrones de orquestaci&oacute;n y workflow, estudiar ingenier&iacute;a de contexto y sistemas multi‑agente, analizar repositorios de GitHub y aprender de experiencias reales en Reddit y art&iacute;culos t&eacute;cnicos. <em>Recursive self‑improvement</em> en acci&oacute;n.</p>
+              <p>Esta investigaci&oacute;n me llev&oacute; a una arquitectura completamente diferente. Si quer&iacute;a ir m&aacute;s all&aacute; de delegar tareas, necesitaba poner al orquestador en el centro.</p>
+              <h3>Los 5 especialistas y su raz&oacute;n de existir</h3>
+              <ul>
+                <li><strong>terraform-architect</strong>: Infraestructura como c&oacute;digo (recursos GCP/AWS).</li>
+                <li><strong>gitops-operator</strong>: Deployments Kubernetes/Flux.</li>
+                <li><strong>gcp-troubleshooter</strong>: Diagn&oacute;sticos GCP (solo lectura).</li>
+                <li><strong>aws-troubleshooter</strong>: Diagn&oacute;sticos AWS (solo lectura).</li>
+                <li><strong>devops-developer</strong>: Build/test/CI‑CD en la capa de aplicaci&oacute;n.</li>
+                <li><strong>claude-code (el orquestador)</strong>: Lee <code>project-context.json</code>, genera <em>context contracts</em>, ejecuta el routing sem&aacute;ntico, aplica <em>security tiers</em>, gestiona <em>approval gates</em> y mantiene la fuente de verdad actualizada.</li>
+              </ul>
+            </div>
+            <div class="chapter-diagram">
+              <pre>
+                          User Request
+                                ↓
+┌──────────────────────────────────────────────────────────────┐
+│                  CLAUDE CODE (Orquestador)                   │
+└───────────────────────────────┬──────────────────────────────┘
+                                │
+                       Reads  → project-context.json
+                       Builds → context contract payload
+                                │
+┌──────────┬──────────┬──────────────┬──────────────┬──────────┐
+│terraform │ gitops   │     gcp      │     aws      │  devops  │
+│architect │ operator │troubleshooter│troubleshooter│developer │
+└────▲─────┴────▲─────┴──────▲───────┴──────▲───────┴────▲─────┘
+     │          │            │              │            │
+     └──────────┴────────────┴──────────────┴────────────┘
+                                │
+     Analyze → Plan → Ask User → Execute → Verify → Report
+                                │
+                                ↓
+┌──────────────────────────────────────────────────────────────┐
+│                       Live Environment                       │
+│         GKE | Cloud SQL/RDS | VPCs | K8s | Git repos         │
+└──────────────────────────────────────────────────────────────┘
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Capitulo 2 -->
+        <section class="chapter" id="ch-2-es">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Cap&iacute;tulo 2: Project Context – La Fuente de Verdad</h2>
+              <blockquote>La arquitectura estaba tomando forma. Pero quedaba una pieza fundamental: &iquest;sobre QU&Eacute; trabajan estos agentes?</blockquote>
+              <p>Tener 5 agentes y un orquestador no resolv&iacute;a todo. Hab&iacute;a otro problema arquitect&oacute;nico: el sistema deb&iacute;a ser agn&oacute;stico. No pod&iacute;a <em>hardcodear</em> configuraciones de un solo cliente en los prompts de los agentes. Necesitaba un framework reutilizable que funcionara con m&uacute;ltiples proyectos, m&uacute;ltiples clientes, m&uacute;ltiples stacks tecnol&oacute;gicos. Cada agente deb&iacute;a poder trabajar en cualquier contexto sin reescribir su "c&oacute;digo mental".</p>
+              <p>La soluci&oacute;n fue externalizar todo el conocimiento del proyecto. Ah&iacute; naci&oacute; <strong>Project Context</strong>.</p>
+              <h3>Project Context: un archivo, toda la verdad</h3>
+              <p><code>project-context.json</code> es la fuente de verdad (SSOT) de cada proyecto. Un archivo por cliente/proyecto. Contiene todo lo que el sistema necesita saber:</p>
+              <ul>
+                <li><strong>project_details:</strong> Nombre, cliente, descripci&oacute;n, stack tecnol&oacute;gico.</li>
+                <li><strong>terraform_infrastructure:</strong> M&oacute;dulos, variables, <em>outputs</em>, estado de recursos.</li>
+                <li><strong>gitops_configuration:</strong> Repositorios Git, estructura Kustomize, <em>overlays</em>.</li>
+                <li><strong>cluster_details:</strong> Clusters GKE/EKS, namespaces, recursos, pods.</li>
+                <li><strong>application_services:</strong> APIs, frontends, puertos, estados, dependencias.</li>
+                <li><strong>operational_guidelines:</strong> Reglas del proyecto (no usar X, siempre validar Y).</li>
+              </ul>
+              <p>Este archivo es el cerebro del sistema y crece con cada deploy: cuando <code>gitops-operator</code> despliega un nuevo servicio o <code>terraform-architect</code> crea una base de datos, ambos actualizan <code>project-context.json</code>. El archivo evoluciona con el proyecto.</p>
+            </div>
+            <div class="chapter-diagram">
+              <pre>
+Project Context (SSOT)
+┌─────────────────────────────────────────────┐
+│           project-context.json              │
+│ project_details                             │
+│ terraform_infrastructure                    │
+│ gitops_configuration                        │
+│ cluster_details                             │
+│ application_services                        │
+│ operational_guidelines                      │
+└──────────────────────┬──────────────────────┘
+                      │
+                      ↓
+[Paso 1] Orquestador interpreta la petici&oacute;n
+[Paso 2] Elige agente adecuado
+[Paso 3] Carga project-context.json
+[Paso 4] Filtra solo lo relevante para ese agente
+[Paso 5] Env&iacute;a contexto reducido al agente
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Capitulo 3 -->
+        <section class="chapter" id="ch-3-es">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Cap&iacute;tulo 3: Inteligencia Controlada</h2>
+              <h3>Contexto preciso, routing inteligente, guardrails firmes</h3>
+              <blockquote>Los agentes hacen el trabajo; el orquestador decide el orden, el contexto y los l&iacute;mites.</blockquote>
+              <p>En este cap&iacute;tulo describo las piezas que le dan esa capacidad al sistema: el router que interpreta la intenci&oacute;n del usuario, el proveedor de contexto que traduce <code>project-context.json</code> en lo justo y necesario para cada agente, y el <em>approval gate</em> que pone al humano en las decisiones cr&iacute;ticas, todo dentro de un workflow de seis fases.</p>
+
+              <h3>1. Agent Routing: de lenguaje natural a decisi&oacute;n precisa</h3>
+              <p><strong>El problema:</strong> No quer&iacute;a forzar al usuario a usar palabras reservadas o lenguaje t&eacute;cnico preciso. Si alguien dice "terraform", obvio: invocar <code>terraform-architect</code>. Pero &iquest;qu&eacute; pasa con "Necesito una base de datos", "Revisa el cluster", "El servicio no responde"?</p>
+              <p><strong>Primera versi&oacute;n:</strong> keywords simples. Si detectaba "terraform" → <code>terraform-architect</code>. Si detectaba "kubernetes" → <code>gitops-operator</code>. Funcion&oacute;… hasta que no.</p>
+              <p><strong>Versi&oacute;n 2 – an&aacute;lisis de intenci&oacute;n:</strong> No solo palabras exactas, sino sin&oacute;nimos y conceptos relacionados. "Storage" se mapea a infraestructura. "Logs" sugiere recursos compartidos. An&aacute;lisis sem&aacute;ntico usando embeddings para comparar la query con descripciones de cada agente.</p>
+
+              <h3>2. Context Provider: el coraz&oacute;n del sistema</h3>
+              <p><strong>El problema:</strong> cada agente necesita contexto diferente, pero <code>project-context.json</code> es grande (30K+ tokens). Enviar todo el archivo a cada agente era ineficiente, costoso y confuso.</p>
+              <blockquote>Mucho contexto puede ser perjudicial para la correcta ejecuci&oacute;n de tareas, incluso aunque el agente parta de un contexto "limpio".</blockquote>
+              <p><strong>Soluci&oacute;n:</strong> <em>Context Contracts</em>, el API de los agentes. Cada agente declara qu&eacute; campos necesita; el orquestador lee el contrato, extrae solo esas secciones del project‑context y construye un payload optimizado. El agente recibe exactamente lo que necesita. Nada m&aacute;s.</p>
+
+              <h3>3. Approval Gate: el humano siempre en el loop</h3>
+              <p><strong>Filosof&iacute;a:</strong> "Trust but verify". Los agentes pueden planear, analizar y proponer, pero solo humanos pueden aprobar operaciones cr&iacute;ticas.</p>
+              <blockquote><strong>&iquest;Qu&eacute; es una operaci&oacute;n cr&iacute;tica?</strong> Tier T3: operaciones que modifican estado en producci&oacute;n y no son f&aacute;cilmente reversibles.</blockquote>
+            </div>
+            <div class="chapter-diagram">
+              <pre>
+User Query
+    ↓
+[Fase 1: Routing]
+    Agent Router → elige agente
+    ↓
+[Fase 2: Contexto]
+    Context Provider → payload reducido
+    ↓
+[Fase 3: Planning]
+    Agente → Realization Package
+    ↓ HALT
+[Fase 4: Approval Gate]
+    Resumen en lenguaje humano
+    AskUserQuestion → Aprobar / Rechazar / Otro
+    ├─ Approved? → continuar
+    └─ Rejected? → HALT
+    ↓
+[Fase 5: Realizaci&oacute;n]
+    Execute + Verify
+    ↓
+[Fase 6: State Update]
+    update project-context.json
+    update tasks.md
+    report next steps
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Capitulo 4 -->
+        <section class="chapter" id="ch-4-es">
+          <div class="chapter-layout">
+            <div class="chapter-text">
+              <h2>Cap&iacute;tulo 4: Seguridad en Capas</h2>
+              <h3>Settings y permissions: security tiers y hooks</h3>
+              <blockquote>La automatizaci&oacute;n rara vez se detiene por falta de capacidad; casi siempre se detiene donde se acaba nuestra confianza.</blockquote>
+              <p>El problema no era la automatizaci&oacute;n en s&iacute;. Era que estaba creando fricci&oacute;n innecesaria donde no la necesitaba. Un workflow predecible requiere dos pilares simult&aacute;neos:</p>
+              <p><strong>Agilidad</strong>, donde el riesgo es nulo (queries, validaciones).</p>
+              <p><strong>Control</strong>, donde el riesgo es irreversible (deployments, deletions).</p>
+              <p>Sin esta discriminaci&oacute;n, terminas con ruido o peligro. <strong>&iquest;Soluci&oacute;n?</strong></p>
+
+              <h3>1. Security Tiers (T0–T3)</h3>
+              <p>Clasifiqu&eacute; todas las operaciones en cuatro niveles de riesgo: <strong>T0</strong> lecturas, <strong>T1</strong> validaciones, <strong>T2</strong> cambios locales/dry‑run y <strong>T3</strong> operaciones que escriben en entornos reales y requieren Approval Gate.</p>
+
+              <h3>2. Hooks: los guardianes del sistema</h3>
+              <p><strong>pre_tool_use.py:</strong> Intercepta todos los comandos antes de ejecutarse y decide si es seguro antes de ejecutarlo.</p>
+              <p><strong>post_tool_use.py:</strong> Registra qu&eacute; pas&oacute; despu&eacute;s de ejecutar el comando.</p>
+              <p><strong>subagent_stop.py:</strong> Cada vez que un agente cierra una sesi&oacute;n, genera un reporte completo.</p>
+
+              <h3>3. Settings: Allow, Ask, Deny</h3>
+              <p>Con los tiers y los hooks en su lugar, el orquestador por fin estaba blindado: cualquier comando pasaba por un filtro antes de tocar un entorno real. Era momento de que los agentes dejaran de solo ejecutar comandos por m&iacute;; era momento de delegarles tareas completas. Para eso tuve que ir a la ra&iacute;z: editar el archivo <code>.claude/settings.json</code>.</p>
+              <p>All&iacute; defino c&oacute;mo reacciona Claude Code ante cada comando que nace del prompt: <strong>Deny</strong> marca lo que nunca debe ejecutarse, <strong>Ask</strong> detiene el flujo y me pide una confirmaci&oacute;n expl&iacute;cita para operaciones sensibles y <strong>Allow</strong> deja pasar lecturas y acciones seguras sin fricci&oacute;n.</p>
+              <p>El resultado es simple: la velocidad del sistema ya no est&aacute; limitada por lo que los agentes pueden hacer, sino por lo que yo decido permitir. Cuando mi confianza cambia, no reescribo todo el sistema; ajusto los settings.</p>
+            </div>
+            <div class="chapter-diagram pre-split">
+              <div class="diagram-block tiers">
+                <pre>
+Security Tiers
+┌────┬───────────────┬─────────────────────────────┐
+│Tier│ Tipo          │ Ejemplo r&aacute;pido              │
+├────┼───────────────┼─────────────────────────────┤
+│ T0 │ Read‑Only     │ get, show, status           │
+│ T1 │ Validation    │ validate, lint, --dry‑run   │
+│ T2 │ Dry‑Run/Local │ plan, edits locales         │
+│ T3 │ Write Ops     │ apply, push, deploy         │
+└────┴───────────────┴─────────────────────────────┘
+                </pre>
+              </div>
+              <div class="diagram-block flow">
+                <pre>
+Flujo de ejecuci&oacute;n
+User prompt
+    ↓
+Settings (Allow / Ask / Deny)
+    ↓
+pre_tool_use.py   (seguridad)
+    ↓
+Bash / comando
+    ↓
+post_tool_use.py  (audit log)
+    ↓
+subagent_stop.py  (reporte de sesi&oacute;n)
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <hr />
+
+        <!-- Sintesis -->
+        <section class="chapter" id="ch-5-es">
+          <h2>Cap&iacute;tulo 5: Reflexiones, S&iacute;ntesis y el Camino Adelante</h2>
+          <h3>Qu&eacute; Funciona, Qu&eacute; No, y Por Qu&eacute; Importa</h3>
+          <p>Las herramientas est&aacute;n. Los guardrails est&aacute;n. El sistema funciona. Pero construirlo me ense&ntilde;&oacute; m&aacute;s sobre sistemas que sobre comandos individuales.</p>
+
+          <p>Si algo he aprendido en toda esta locura es que esta nueva tecnolog&iacute;a no va de escribir m&aacute;s software, sino de <strong>dise&ntilde;ar comportamientos</strong>: sistemas que tomen decisiones con contexto, con guardrails y con un humano que entiende por qu&eacute; conf&iacute;a en ellos. Cada iteraci&oacute;n me hizo preguntarme menos "qu&eacute; c&oacute;digo escribir" y m&aacute;s "qu&eacute; decisiones quiero que tome el sistema, con qu&eacute; contexto y bajo qu&eacute; l&iacute;mites".</p>
+
+          <h3>Principios que me llevo</h3>
+          <ul>
+            <li><strong>La IA no reemplaza al humano, lo amplifica.</strong> Me permite explorar m&aacute;s caminos en menos tiempo, pero esa amplificaci&oacute;n solo funciona si mantengo el mismo rigor que tendr&iacute;a revisando el trabajo de un equipo humano.</li>
+            <li><strong>Contexto no es un dump de informaci&oacute;n.</strong> Es decidir qu&eacute; necesita saber cada agente, ni m&aacute;s ni menos. <code>project-context.json</code>, los contracts y el Context Provider existen para que los agentes trabajen con contexto &uacute;til, no con ruido.</li>
+            <li><strong>Un workflow claro vale m&aacute;s que "m&aacute;s inteligencia".</strong> Las seis fases (routing, contexto, planning, approval, realizaci&oacute;n, actualizaci&oacute;n) importan m&aacute;s que tener un modelo m&aacute;s grande. Sin fases claras, el sistema se vuelve impredecible.</li>
+            <li><strong>La seguridad es parte de la arquitectura, no un parche al final.</strong> Los tiers T0–T3, los hooks y los settings Allow/Ask/Deny no son "detalle de implementaci&oacute;n": son la base para poder confiar en un sistema que ejecuta comandos reales en entornos reales.</li>
+            <li><strong>No hay versi&oacute;n final, solo versiones suficientemente buenas para aprender algo nuevo.</strong> El sistema cambia con cada uso. Lo importante no es "cerrarlo", sino tener la capacidad de observarlo, medirlo y redise&ntilde;arlo sin miedo.</li>
+          </ul>
+
+          <h3>&iquest;Qu&eacute; sigue?</h3>
+          <p>El sistema ya est&aacute; empaquetado como NPM y listo para <code>npx</code>, pero todav&iacute;a no publicado. Lo que viene ahora se resume en tres frentes:</p>
+          <ul>
+            <li><strong>Profundizar en Clarify (Phase 0):</strong> mejorar la detecci&oacute;n de ambig&uuml;edad y las preguntas autom&aacute;ticas que gu&iacute;an al usuario.</li>
+            <li><strong>Replantear la planificaci&oacute;n (Spec‑Kit y m&aacute;s all&aacute;):</strong> revisar c&oacute;mo nacen las tareas y los planes para ajustarlos mejor al workflow de seis fases y al uso real de agentes.</li>
+            <li><strong>Hacer visible la gesti&oacute;n de tareas:</strong> explorar si la mejor opci&oacute;n es integrar JIRA/Linear u optar por un sistema propio que hable el mismo idioma que los agentes.</li>
+          </ul>
+        </section>
+      </div>

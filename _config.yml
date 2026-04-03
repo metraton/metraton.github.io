@@ -1,0 +1,8 @@
+title: El Ordenador de Ideas
+description: Context-first engineering
+url: "https://metraton.github.io"
+baseurl: ""
+markdown: kramdown
+permalink: /:title/
+plugins:
+  - jekyll-seo-tag

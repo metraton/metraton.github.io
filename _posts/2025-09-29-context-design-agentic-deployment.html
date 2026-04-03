@@ -1,0 +1,204 @@
+---
+layout: bilingual
+title: "Context Design & Agentic Deployment"
+title_en: "jaguilar@github:~/posts$ cat context-design-agentic"
+title_es: "jaguilar@github:~/posts$ cat context-design-agentic"
+date: 2025-09-29
+terminal_title: "jaguilar@github:~/posts$ cat context-design-agentic"
+terminal_title_es: "jaguilar@github:~/posts$ cat context-design-agentic"
+permalink: /context-design-agentic-deployment/
+excerpt: "From idea to initiative: how context engineering and agentic workflows delivered a real GCP deployment — 100% agentic with human supervision."
+excerpt_es: "De la idea a la iniciativa: como la ingenieria de contexto y flujos agenticos desplegaron en GCP — 100% agentico con supervision humana."
+post_title_es: "Dise&ntilde;o de Contexto y Despliegue Ag&eacute;ntico"
+---
+
+      <div class="bilingual-content" lang="en" data-lang-section="en">
+        <h2>From Idea to Initiative: AAXIS R&amp;D</h2>
+        <p>One day a ping hits my Teams channel: AAXIS R&amp;D needs an AI initiative deployed on <strong>GCP</strong> under our standards. I took it!. There were two paths: ship it the usual way (Terraform, CI/CD, GitOps, etc.) — or, since this is an AI initiative, why not try an <strong>agentic</strong> approach? My automation instinct chose the second. It was time to test AI in a real environment.</p>
+        <p>Two risks were obvious:</p>
+        <p><strong>Cultural</strong>: some are early adopters, others cautious; using AI can still raise eyebrows.</p>
+        <p><strong>Timeline/quality</strong>: if I bet on a new workflow and missed deadlines, the cost would be real. A subtler fear also hovered: deliver something shiny but hollow—the <strong>empty shell</strong> meme. I wanted the opposite: depth, tests, docs, standards.</p>
+        <p>So I set the bar: <strong>100% agentic with human supervision</strong>. If an agent could generate it or run it, I let it. My role would be design, guardrails, and verification.</p>
+
+        <hr />
+        <h2>From Prompt to Context: ContextOps – The Triad</h2>
+        <p>To plan this, I wasn't going to need "better prompts." I was going to need <strong>a whole context</strong>. And I called this <strong>ContextOps</strong>: design, govern, and deliver the right context. I encoded it as a <strong>Triad</strong> of rules in Cursor:</p>
+        <ul>
+          <li><strong>Coding Best Practices</strong> (<code>coding-best-practices.mdc</code>) – how everything must be written and structured: IaC, GitOps, containerization, CI/CD pipelines, artifact hygiene, naming/versioning, repo docs. In short: <em>implementation standards</em>.</li>
+          <li><strong>Planning &amp; Execution</strong> (<code>planning-execution.mdc</code>) – turn goals into <em>plans</em> and <em>atomic tasks</em> with their own <em>executable tests</em> (bash/CLI). Every task is born verifiable (bash, <code>gcloud</code>, <code>kubectl</code>, etc.). In short: <em>plan &rarr; tasks &rarr; tests</em>.</li>
+          <li><strong>Project Context</strong> (<code>project-context.mdc</code>) – the specific truth of the project: repo paths, resource names, deploy params, environments, dependencies, and <em>least&#8209;privilege roles</em>. In short: <em>what is unique here and where to find it</em>.</li>
+        </ul>
+        <p>With the Triad in place, I used <strong>Cursor</strong> (with Claude Sonnet) as my execution agent: it read each task, did the job using bash commands, ran the tests, and at the end updated both the task and the plan. In parallel, <strong>Claude Desktop</strong> (with Claude Opus 4.1) + <strong>MCP FileSystem</strong> handled planning and generated tasks and tests. It worked – but it was <em>expensive</em> in tokens and attention. I was moving, just not efficiently enough.</p>
+
+        <hr />
+        <h2>From Plan to Task: Spec&#8209;Kit in Action</h2>
+        <p>Pain focuses, token burn and context sprawl pushed me to <strong>systematize</strong>. I focused down on two lines of study: <strong>Self&#8209;Driving Development</strong> and <strong>Context Engineering</strong>.</p>
+        <p>That's how I found <strong>Spec&#8209;Kit</strong>: a spec&#8209;driven flow—<code>/specify &rarr; /plan &rarr; /tasks</code>—to transform intent into <strong>atomic, testable tasks</strong>. I used my updated plan—built with Cursor + Claude—to answer Spec&#8209;Kit's questions. The result was the backlog I had wanted all along: <strong>more specific, compact, and verifiable</strong>. Fewer stray files; more trace.</p>
+
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Before</div>
+              <div class="demo-tree">
+                <div class="demo-item">&#9500;&#9472;&#9472; tasks/</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-017-configure-flux.md</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-018-gitrepository.md</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-104-validate-chart.md</div>
+                <div class="demo-item">&#9474;   &#9492;&#9472;&#9472; ...</div>
+                <div class="demo-item">&#9500;&#9472;&#9472; tests/</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; phase-1-validation.sh</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-104-validation.sh</div>
+                <div class="demo-item">&#9474;   &#9492;&#9472;&#9472; ...</div>
+                <div class="demo-item">&#9492;&#9472;&#9472; project-plan.md</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">After</div>
+              <div class="demo-tree">
+                <div class="demo-item">specs/</div>
+                <div class="demo-item">&#9492;&#9472;&#9472; 001-tcm-plan/</div>
+                <div class="demo-item">    &#9500;&#9472;&#9472; plan.md</div>
+                <div class="demo-item">    &#9500;&#9472;&#9472; tasks.md</div>
+                <div class="demo-item">    &#9500;&#9472;&#9472; spec.md</div>
+                <div class="demo-item">    &#9492;&#9472;&#9472; quickstart.md</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>Before:</strong> Separate .md files, disconnected tests. <strong>After:</strong> One spec folder, one tasks.md, one plan.md.
+          </div>
+        </div>
+
+        <p>Even so, <strong>execution</strong> still burned tokens. The plan got great; the running needed to get smarter. All roads pointed to one thing: <strong>Claude Code</strong>.</p>
+
+        <hr />
+        <h2>Distributed Context: Subagents &amp; Routing</h2>
+        <p>As part of my research on <strong>context engineering</strong>, everything pointed to <strong>working with agents and subagents</strong>. That naturally led me to <strong>Claude Code</strong> for tighter and more controlled execution. The mission was: <em><strong>split context and specialize!</strong></em> I defined five <strong>subagents</strong>, each with project&#8209;specific context and least&#8209;privilege access:</p>
+
+        <div class="subagents-grid">
+          <div class="lead-agent">
+            <div class="lead-title">CLAUDE CODE</div>
+            <div class="lead-subtitle">sub agents routing, task execution and plan handling</div>
+          </div>
+          <div class="subagent-box terraform"><div class="subagent-title">terraform-architect</div><div class="subagent-desc">Terraform infra changes. Plans first; modules; safe apply.</div></div>
+          <div class="subagent-box devops"><div class="subagent-title">devops-developer</div><div class="subagent-desc">Build and ship: Docker, CI workflows, artifacts, checks.</div></div>
+          <div class="subagent-box gitops"><div class="subagent-title">gitops-operator</div><div class="subagent-desc">GitOps releases with Flux/Argo; env overlays; health/rollback.</div></div>
+          <div class="subagent-box aws"><div class="subagent-title">aws-troubleshooter</div><div class="subagent-desc">AWS diagnostics (read-only): logs, status, IAM, endpoints.</div></div>
+          <div class="subagent-box gcp"><div class="subagent-title">gcp-troubleshooter</div><div class="subagent-desc">GCP/GKE diagnostics (read-only): gcloud+kubectl, health, logs.</div></div>
+        </div>
+        <p>With subagents in place, a new question appeared: <strong>who should run each task?</strong></p>
+        <p>I built a <strong>router</strong> that—<em>at task creation time</em>—reads the task description, computes weights to <strong>call the best subagent</strong> (with fallback and security tiers). To make that possible, I added <strong>commands</strong> and <strong>hooks</strong> as guardrails:</p>
+        <div class="callout">
+          <p><strong>Commands &amp; Hooks</strong></p>
+          <ul>
+            <li><strong>/enrich</strong> – injects metadata into the Spec&#8209;Kit task template—metadata that helps decide which subagent to call. This command must be run before Spec&#8209;Kit's <code>/tasks</code> command. Works well; just need to work on subagent selection weights.</li>
+            <li><strong>/new-task</strong> – add tasks on the fly (e.g., <code>T013B</code>) with the same enriched format.</li>
+            <li><strong>/save-session</strong> – inspired by Session Management APIs (Amazon Bedrock, OpenAI Agents SDK). Proposed by Claude after noticing lost context between sessions. Works well to persist full sessions; next step: optimize what loads automatically vs. on&#8209;demand and how to bundle intelligently.</li>
+            <li><strong>Hooks</strong> – simple checks that run <em>before</em> or <em>after</em> each task: <em>dry&#8209;run</em> (simulate without side effects), <em>allowlists</em> (restrict commands/files), and <em>confirmations</em> (ask for human approval).</li>
+          </ul>
+        </div>
+        <p>In short: with <strong>distributed context + subagents + routing + guardrails</strong>, execution became <strong>predictable and safer</strong>.</p>
+
+        <hr />
+        <h2>Beyond the Empty Shell</h2>
+        <p>With the enriched template in place, I ran Spec&#8209;Kit's <code>/tasks</code> command. The LLM <strong>generated</strong> and <strong>completed</strong> tasks considering the metadata, and I started execution immediately. On screen it felt… like wow! Not just executing—it was revealing the whole reasoning chain: how it approached problems, investigated failures, and worked through solutions. Subagents did <strong>exactly</strong> their part—run commands and return outputs—while the <strong>primary LLM</strong> analyzed results and decided the next step.</p>
+        <p>Some tasks even moved <strong>in parallel</strong>, with multiple subagents active. Powerful, but <strong>not always stable</strong> (Claude Code occasionally hung or failed to callback). Still, the improvement was significant: longer working sessions that didn't exhaust quotas, and sustained execution flows without the model trailing off or needing hand-holding.</p>
+        <p><strong>Delivery was real</strong>: four applications, functional; <strong>end&#8209;to&#8209;end tests</strong>; repo <strong>documentation</strong>; GitOps releases and <strong>security standards</strong> in place. And crucially, the experience broke a myth for me: this isn't about a genie in a lamp. It's a tool—one that, with <strong>plan + context</strong>, can <strong>build</strong>.</p>
+        <p>I'm keeping a running list for the next iteration: validate session restores, compress context even further (JSON facts &gt; prose), tighten the router, port more validators, and add light metrics (tokens/iteration, time/task, first&#8209;pass rate). But the headline stands: <strong>no genie, no empty shells—just systems that run because the context is right</strong>.</p>
+      </div>
+      <div class="bilingual-content" lang="es" data-lang-section="es" hidden>
+        <h2>De la iniciativa a la idea: AAXIS R&amp;D</h2>
+        <p>Un d&iacute;a llega un mensaje en mi canal de Teams: El equipo de AAXIS R&amp;D necesita desplegar una iniciativa de IA en <strong>GCP</strong> bajo nuestros est&aacute;ndares. La tom&eacute;. Hab&iacute;a dos caminos: desplegarla por la v&iacute;a tradicional (Terraform, CI/CD, GitOps, etc.) o, dado que es una iniciativa de IA, &iquest;por qu&eacute; no intentar un enfoque <strong>ag&eacute;ntico</strong>? Mi instinto de automatizaci&oacute;n eligi&oacute; la segunda opci&oacute;n. Es tiempo de probar IA en un entorno real.</p>
+        <p>Eran evidentes dos riesgos:</p>
+        <p><strong>Cultural</strong>: algunos son "early adopters", otros m&aacute;s cautos; usar IA todav&iacute;a levanta cejas.</p>
+        <p><strong>Tiempo/calidad</strong>: si apostaba por un flujo nuevo y fallaba en los plazos, el costo ser&iacute;a real. Tambi&eacute;n sobrevolaba otro temor: entregar algo brillante pero vac&iacute;o—el meme del <strong>cascar&oacute;n vac&iacute;o</strong>. Quer&iacute;a lo contrario: profundidad, pruebas, documentaci&oacute;n, est&aacute;ndares.</p>
+        <p>As&iacute; que elev&eacute; la vara: <strong>100% ag&eacute;ntico con supervisi&oacute;n humana</strong>. Si un agente pod&iacute;a generarlo o ejecutarlo, lo dejaba hacerlo. Mi rol ser&iacute;a dise&ntilde;o, guardrails y verificaci&oacute;n.</p>
+
+        <hr />
+        <h2>Del prompt al contexto: ContextOps – La Tr&iacute;ada</h2>
+        <p>Para planear esto no bastaba con "mejores prompts". Necesitaba <strong>todo un contexto</strong>. A eso le llam&eacute; <strong>ContextOps</strong>: dise&ntilde;ar, gobernar y entregar el contexto correcto. Lo codifiqu&eacute; como una <strong>Tr&iacute;ada</strong> de reglas en Cursor:</p>
+        <ul>
+          <li><strong>Buenas pr&aacute;cticas de c&oacute;digo</strong> (<code>coding-best-practices.mdc</code>) – c&oacute;mo debe escribirse y estructurarse todo: IaC, GitOps, contenerizaci&oacute;n, pipelines de CI/CD, higiene de artefactos, nombres/versiones, documentaci&oacute;n del repositorio. En resumen: <em>est&aacute;ndares de implementaci&oacute;n</em>.</li>
+          <li><strong>Planificaci&oacute;n y ejecuci&oacute;n</strong> (<code>planning-execution.mdc</code>) – convertir objetivos en <em>planes</em> y en <em>tareas at&oacute;micas</em> con sus propias <em>pruebas ejecutables</em> (bash/CLI). Cada tarea nace verificable (bash, <code>gcloud</code>, <code>kubectl</code>, etc.). En resumen: <em>plan &rarr; tareas &rarr; pruebas</em>.</li>
+          <li><strong>Contexto del proyecto</strong> (<code>project-context.mdc</code>) – la verdad espec&iacute;fica del proyecto: rutas del repositorio, nombres de recursos, par&aacute;metros de despliegue, entornos, dependencias y <em>roles de m&iacute;nimo privilegio</em>. En resumen: <em>qu&eacute; es &uacute;nico aqu&iacute; y d&oacute;nde encontrarlo</em>.</li>
+        </ul>
+        <p>Con la Tr&iacute;ada lista, us&eacute; <strong>Cursor</strong> (con Claude Sonnet) como agente de ejecuci&oacute;n: le&iacute;a cada tarea, hac&iacute;a el trabajo con comandos bash, ejecutaba las pruebas y al final actualizaba la tarea y el plan. En paralelo, <strong>Claude Desktop</strong> (con Claude Opus 4.1) + <strong>MCP FileSystem</strong> se encargaban de planear y generar tareas y pruebas. Funcion&oacute;, pero fue <em>caro</em> en tokens y atenci&oacute;n. Me estaba moviendo, s&oacute;lo que no con la eficiencia suficiente.</p>
+
+        <hr />
+        <h2>Del plan a la tarea: Spec&#8209;Kit en acci&oacute;n</h2>
+        <p>Largas sesiones de monitoreo y acompa&ntilde;amiento; el consumo de tokens y la dispersi&oacute;n del contexto me empujaron a <strong>sistematizar</strong>. Me concentr&eacute; en dos l&iacute;neas de estudio: <strong>Self&#8209;Driving Development</strong> y <strong>Context Engineering</strong>.</p>
+        <p>As&iacute; llegu&eacute; a <strong>Spec&#8209;Kit</strong>: un flujo guiado por especificaciones—<code>/specify &rarr; /plan &rarr; /tasks</code>—para transformar la intenci&oacute;n en <strong>tareas at&oacute;micas y comprobables</strong>. Us&eacute; mi plan actualizado—creado con Cursor + Claude—para responder las preguntas de Spec&#8209;Kit. El resultado fue el backlog que siempre quise: <strong>m&aacute;s espec&iacute;fico, compacto y verificable</strong>. Menos archivos sueltos; m&aacute;s traza.</p>
+
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Antes</div>
+              <div class="demo-tree">
+                <div class="demo-item">&#9500;&#9472;&#9472; tasks/</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-017-configure-flux.md</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-018-gitrepository.md</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-104-validate-chart.md</div>
+                <div class="demo-item">&#9474;   &#9492;&#9472;&#9472; ...</div>
+                <div class="demo-item">&#9500;&#9472;&#9472; tests/</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; phase-1-validation.sh</div>
+                <div class="demo-item">&#9474;   &#9500;&#9472;&#9472; TASK-104-validation.sh</div>
+                <div class="demo-item">&#9474;   &#9492;&#9472;&#9472; ...</div>
+                <div class="demo-item">&#9492;&#9472;&#9472; project-plan.md</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">Despu&eacute;s</div>
+              <div class="demo-tree">
+                <div class="demo-item">specs/</div>
+                <div class="demo-item">&#9492;&#9472;&#9472; 001-tcm-plan/</div>
+                <div class="demo-item">    &#9500;&#9472;&#9472; plan.md</div>
+                <div class="demo-item">    &#9500;&#9472;&#9472; tasks.md</div>
+                <div class="demo-item">    &#9500;&#9472;&#9472; spec.md</div>
+                <div class="demo-item">    &#9492;&#9472;&#9472; quickstart.md</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>Antes:</strong> Archivos .md separados, pruebas desconectadas. <strong>Despu&eacute;s:</strong> Una carpeta de specs, un tasks.md, un plan.md.
+          </div>
+        </div>
+
+        <p>Aun as&iacute;, la <strong>ejecuci&oacute;n</strong> segu&iacute;a consumiendo tokens. El plan qued&oacute; excelente; la ejecuci&oacute;n necesitaba ser m&aacute;s inteligente. Todas las se&ntilde;ales apuntaban a una cosa: <strong>Claude Code</strong>.</p>
+
+        <hr />
+        <h2>Contexto distribuido: subagentes y ruteo</h2>
+        <p>Como parte de mi investigaci&oacute;n en <strong>context engineering</strong>, todo indicaba que deb&iacute;a <strong>trabajar con agentes y subagentes</strong>. Eso me llev&oacute; naturalmente a <strong>Claude Code</strong> para lograr una ejecuci&oacute;n m&aacute;s precisa y controlada. La misi&oacute;n era: <em><strong>&iexcl;divide el contexto y especializa!</strong></em> Defin&iacute; cinco <strong>subagentes</strong>, cada uno con contexto espec&iacute;fico del proyecto y acceso de m&iacute;nimo privilegio:</p>
+
+        <div class="subagents-grid">
+          <div class="lead-agent">
+            <div class="lead-title">CLAUDE CODE</div>
+            <div class="lead-subtitle">enrutamiento de subagentes, ejecuci&oacute;n de tareas y manejo del plan</div>
+          </div>
+          <div class="subagent-box terraform"><div class="subagent-title">terraform-architect</div><div class="subagent-desc">Infra con Terraform. Plan primero; m&oacute;dulos; apply seguro.</div></div>
+          <div class="subagent-box devops"><div class="subagent-title">devops-developer</div><div class="subagent-desc">Contenedores y CI/CD: Docker, workflows, artefactos y checks.</div></div>
+          <div class="subagent-box gitops"><div class="subagent-title">gitops-operator</div><div class="subagent-desc">Releases GitOps con Flux/Argo; overlays por entorno; salud/rollback.</div></div>
+          <div class="subagent-box aws"><div class="subagent-title">aws-troubleshooter</div><div class="subagent-desc">Diagn&oacute;stico AWS (solo lectura): logs, estado, IAM, endpoints.</div></div>
+          <div class="subagent-box gcp"><div class="subagent-title">gcp-troubleshooter</div><div class="subagent-desc">Diagn&oacute;stico GCP/GKE (solo lectura): gcloud+kubectl, salud y logs.</div></div>
+        </div>
+        <p>Con los subagentes listos, surgi&oacute; una nueva pregunta: <strong>&iquest;qui&eacute;n deber&iacute;a ejecutar cada tarea?</strong></p>
+        <p>Constru&iacute; un <strong>router</strong> que—<em>en el momento de crear la tarea</em>—lee la descripci&oacute;n, calcula pesos y <strong>llama al mejor subagente</strong> (con fallback y niveles de seguridad). Para hacerlo posible a&ntilde;ad&iacute; <strong>comandos</strong> y <strong>hooks</strong> como guardrails:</p>
+        <div class="callout">
+          <p><strong>Comandos y Hooks</strong></p>
+          <ul>
+            <li><strong>/enrich</strong> – inyecta metadatos en la plantilla de tareas de Spec&#8209;Kit; metadatos que ayudan a decidir qu&eacute; subagente llamar. Este comando debe ejecutarse antes de <code>/tasks</code> de Spec&#8209;Kit. Funciona bien; s&oacute;lo necesito trabajar un poco m&aacute;s en los pesos de selecci&oacute;n de subagentes.</li>
+            <li><strong>/new-task</strong> – agrega tareas sobre la marcha (por ejemplo, <code>T013B</code>) con el mismo formato enriquecido.</li>
+            <li><strong>/save-session</strong> – inspirado en las APIs de administraci&oacute;n de sesiones (Amazon Bedrock, OpenAI Agents SDK). Claude lo propuso en el proceso de creaci&oacute;n de estas reglas. Funciona para persistir sesiones completas; siguiente paso: optimizar qu&eacute; se carga autom&aacute;ticamente vs. bajo demanda y c&oacute;mo agrupar inteligentemente.</li>
+            <li><strong>Hooks</strong> – verificaciones simples que corren <em>antes</em> o <em>despu&eacute;s</em> de cada tarea: <em>dry-run</em> (simula sin efectos), <em>allowlists</em> (restringe comandos/archivos) y <em>confirmations</em> (pide aprobaci&oacute;n humana).</li>
+          </ul>
+        </div>
+        <p>En resumen: con <strong>contexto distribuido + subagentes + ruteo + guardrails</strong>, la ejecuci&oacute;n se volvi&oacute; <strong>predecible y segura</strong>.</p>
+
+        <hr />
+        <h2>M&aacute;s all&aacute; de la cascar&oacute;n vac&iacute;o</h2>
+        <p>Con la plantilla enriquecida lista, ejecut&eacute; <code>/tasks</code> de Spec&#8209;Kit. El LLM <strong>gener&oacute;</strong> y <strong>complet&oacute;</strong> las tareas considerando los metadatos, y comenc&eacute; la ejecuci&oacute;n de inmediato. En pantalla se sent&iacute;a como... &iexcl;wow! No s&oacute;lo ejecutaba, tambi&eacute;n mostraba toda la cadena de razonamiento: c&oacute;mo abordaba problemas, investigaba fallas y constru&iacute;a soluciones. Los subagentes hac&iacute;an <strong>exactamente</strong> su parte—correr comandos y devolver salidas—mientras el <strong>LLM primario</strong> analizaba resultados y decid&iacute;a el siguiente paso.</p>
+        <p>Algunas tareas incluso avanzaban <strong>en paralelo</strong>, con m&uacute;ltiples subagentes activos. Potente, pero <strong>no siempre estable</strong> (Claude Code a veces se colgaba o no respond&iacute;a). Aun as&iacute;, la mejora fue grande: sesiones m&aacute;s largas sin agotar cuotas y flujos sostenidos sin que el modelo se distrajera ni pidiera gu&iacute;a constante.</p>
+        <p><strong>La entrega fue real</strong>: cuatro aplicaciones funcionales; <strong>pruebas end&#8209;to&#8209;end</strong>; documentaci&oacute;n del repositorio; releases GitOps y <strong>est&aacute;ndares de seguridad</strong> aplicados. Y, sobre todo, rompi&oacute; un mito: esto no es un genio en la l&aacute;mpara. Es una herramienta que, con <strong>plan + contexto</strong>, <strong>construye</strong>.</p>
+        <p>Mantengo una lista abierta para la siguiente iteraci&oacute;n: validar la restauraci&oacute;n de sesiones, comprimir a&uacute;n m&aacute;s el contexto (<strong>JSON facts &gt; prose</strong>), afinar el router, portar m&aacute;s validadores y a&ntilde;adir m&eacute;tricas ligeras (tokens/iteraci&oacute;n, tiempo/tarea, tasa de primer intento). Pero el titular se mantiene: <strong>ni genio ni c&aacute;scaras vac&iacute;as—s&oacute;lo sistemas que funcionan porque el contexto es correcto</strong>.</p>
+      </div>

@@ -1,0 +1,74 @@
+---
+layout: default
+---
+
+<!-- Site Header Card -->
+<div class="card" style="margin-bottom: 1rem;">
+  <header>
+    <h3 id="page-title"
+        data-text-en="jaguilar@github:~$ sort --ideas"
+        data-text-es="jaguilar@github:~$ sort --ideas">
+      jaguilar@github:~$ sort --ideas
+    </h3>
+  </header>
+  <article>
+    <h1 data-lang-section="en">The Idea Sorter</h1>
+    <h1 data-lang-section="es" hidden>El Ordenador de Ideas</h1>
+
+    <p class="subtitle" data-lang-section="en">A space to sort through what I think, what I build, and what I imagine comes next.</p>
+    <p class="subtitle" data-lang-section="es" hidden>Un espacio para ordenar lo que pienso, lo que hago, y lo que imagino que viene.</p>
+  </article>
+</div>
+
+<!-- Posts -->
+{% for post in site.posts %}
+<div class="card" style="margin-bottom: 1rem;">
+  <header>
+    {% if post.post_title_es %}
+    <h3 data-lang-section="en">{{ post.terminal_title | default: post.title }}</h3>
+    <h3 data-lang-section="es" hidden>{{ post.terminal_title_es | default: post.post_title_es }}</h3>
+    {% else %}
+    <h3>{{ post.terminal_title | default: post.title }}</h3>
+    {% endif %}
+  </header>
+  <article>
+    <!-- Post title -->
+    {% if post.post_title_es %}
+    <h2 data-lang-section="en">{{ post.title }}</h2>
+    <h2 data-lang-section="es" hidden>{{ post.post_title_es }}</h2>
+    {% else %}
+    <h2>{{ post.title }}</h2>
+    {% endif %}
+
+    <!-- Post date with Spanish month names -->
+    {% assign m = post.date | date: "%-m" | plus: 0 %}
+    {% case m %}
+      {% when 1 %}{% assign mes = "enero" %}
+      {% when 2 %}{% assign mes = "febrero" %}
+      {% when 3 %}{% assign mes = "marzo" %}
+      {% when 4 %}{% assign mes = "abril" %}
+      {% when 5 %}{% assign mes = "mayo" %}
+      {% when 6 %}{% assign mes = "junio" %}
+      {% when 7 %}{% assign mes = "julio" %}
+      {% when 8 %}{% assign mes = "agosto" %}
+      {% when 9 %}{% assign mes = "septiembre" %}
+      {% when 10 %}{% assign mes = "octubre" %}
+      {% when 11 %}{% assign mes = "noviembre" %}
+      {% when 12 %}{% assign mes = "diciembre" %}
+    {% endcase %}
+    <p class="muted" data-lang-section="en">{{ post.date | date: "%B %d, %Y" }}</p>
+    <p class="muted" data-lang-section="es" hidden>{{ post.date | date: "%d" }} de {{ mes }} de {{ post.date | date: "%Y" }}</p>
+
+    <hr />
+
+    <!-- Post content: bilingual posts contain their own data-lang-section divs -->
+    {{ post.content }}
+  </article>
+</div>
+{% endfor %}
+
+<!-- Site Footer -->
+<div class="site-footer">
+  <p data-lang-section="en">Built with context. Jorge Aguilar, 2025&ndash;2026.</p>
+  <p data-lang-section="es" hidden>Construido con contexto. Jorge Aguilar, 2025&ndash;2026.</p>
+</div>

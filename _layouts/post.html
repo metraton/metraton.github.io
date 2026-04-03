@@ -1,0 +1,32 @@
+---
+layout: default
+---
+<div class="card">
+  <header>
+    <h3>{{ page.terminal_title | default: page.title }}</h3>
+  </header>
+  <article>
+    <h1>{{ page.title }}</h1>
+    <p class="muted">{{ page.date | date: "%B %d, %Y" }}</p>
+    <hr />
+    <div class="post-content">
+      {{ content }}
+    </div>
+  </article>
+  <div class="footer">
+    <p>{{ page.date | date: "%B %d, %Y" }} &middot; &copy; Jorge Aguilar</p>
+  </div>
+</div>
+<style>
+  .post-content > h1 {
+    display: none;
+  }
+  .post-content > p:first-child {
+    font-weight: normal;
+    font-size: 1rem;
+    color: var(--text-secondary);
+  }
+  .post-content > p:first-child strong {
+    font-weight: normal;
+  }
+</style>
