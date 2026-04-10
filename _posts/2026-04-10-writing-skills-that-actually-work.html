@@ -1,0 +1,429 @@
+---
+layout: bilingual
+title: "Writing Skills That Actually Work: Lessons from a Late Night Refactor"
+title_en: "Writing Skills That Actually Work: Lessons from a Late Night Refactor"
+title_es: "Escribiendo Skills Que Realmente Funcionan: Lecciones de un Refactor Nocturno"
+post_title_es: "Escribiendo Skills Que Realmente Funcionan: Lecciones de un Refactor Nocturno"
+date: 2026-04-10
+terminal_title: "jaguilar@github:~/posts$ cat writing-skills-that-actually-work"
+terminal_title_es: "jaguilar@github:~/posts$ cat writing-skills-that-actually-work"
+excerpt: "When you shout rules at a reasoning engine, it rationalizes around them. When you explain what breaks, it starts making the right calls on its own."
+excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza. Cuando le explicas qu&eacute; se rompe, empieza a tomar las decisiones correctas por s&iacute; mismo."
+---
+
+      <div class="bilingual-content" lang="en" data-lang-section="en">
+        <p>I was deploying a simple internal app to Cloud Run for our R&amp;D team. Nothing complex &mdash; a straightforward containerized service with a couple of secrets and a Terraform config. The kind of task that should take an afternoon.</p>
+
+        <p>But halfway through, I started noticing strange behavior. The skills were loaded &mdash; I could verify that. Yet the agents weren&rsquo;t following certain instructions within them. Some procedures ran fine, others were completely skipped. The outputs weren&rsquo;t consistent.</p>
+
+        <p>This sent me down a rabbit hole that lasted the rest of the night.</p>
+
+        <hr />
+
+        <h2>The Problem: Rules Without Reasoning</h2>
+
+        <p>When I opened my skill files, I found lines like these everywhere:</p>
+
+        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
+
+        <pre><code>NEVER create resources without checking patterns.</code></pre>
+
+        <pre><code>MANDATORY: Run pre-flight checklist before creating files.</code></pre>
+
+        <p>Bold. Capitalized. Urgent. And completely ignored.</p>
+
+        <p>My skills were full of demands without reasoning. They told the agent <em>what</em> to do, but never <em>why</em> it mattered.</p>
+
+        <hr />
+
+        <h2>The Investigation: What Works and What Doesn&rsquo;t</h2>
+
+        <p>I analyzed every skill in my system and compared the ones that worked against the ones that were ignored. The pattern was clear.</p>
+
+        <p><strong>Skills that failed</strong> stated prohibitions:</p>
+
+        <ul>
+          <li>&ldquo;NEVER create resources without checking patterns.&rdquo;</li>
+          <li>&ldquo;ALWAYS investigate before executing.&rdquo;</li>
+          <li>&ldquo;Do NOT skip the pre-flight checklist.&rdquo;</li>
+        </ul>
+
+        <p><strong>Skills that worked</strong> explained what breaks:</p>
+
+        <ul>
+          <li>&ldquo;The orchestrator doesn&rsquo;t see the codebase. You do. Instructions are intent; the codebase is truth.&rdquo;</li>
+          <li>&ldquo;Every codebase is a record of accumulated decisions. What you discover in the first 2-3 files defines whether your solution fits or fights the project.&rdquo;</li>
+        </ul>
+
+        <p>Here&rsquo;s what happened in practice: I asked an agent to create Terraform infrastructure for a Cloud Run service. The project had a clear convention &mdash; reusable modules in <code>tf_modules/</code>, consumed by Terragrunt configs in <code>tf_live/</code>. The agent&rsquo;s investigation skill told it to &ldquo;ALWAYS investigate before creating.&rdquo; The agent had access to the project context showing both directories. And yet, it created inline files instead of following the module pattern. It saw the convention and ignored it.</p>
+
+        <p>When I rewrote the skill to explain <em>why</em> investigation matters &mdash; what goes wrong when you create something without understanding the existing patterns &mdash; the same agent, same task, same project, investigated 11 files, discovered the module convention on its own, and created a reusable module following the established pattern.</p>
+
+        <blockquote>
+          <p><strong>Same capabilities. Different reasoning. Different result.</strong></p>
+        </blockquote>
+
+        <hr />
+
+        <h2>The Shift: From Compliance to Judgment</h2>
+
+        <p>This isn't just my experience. Anthropic discovered the same principle at the model level when they built Claude&rsquo;s constitution:</p>
+
+        <blockquote>
+          <p>&ldquo;We believe that in order to be good actors in the world, AI models like Claude need to understand <strong>why</strong> we want them to behave in certain ways rather than just specifying <strong>what</strong> we want them to do.&rdquo;<br />
+          &mdash; <a href="https://www.anthropic.com/news/claudes-constitution">Claude&rsquo;s Constitution, Anthropic</a></p>
+        </blockquote>
+
+        <p>They moved from prescriptive rules (&ldquo;don&rsquo;t do X&rdquo;) to teaching the reasoning behind the behavior. The parallel with what I found in my skills is exact.</p>
+
+        <p>Geoffrey Hinton puts it in sharper terms:</p>
+
+        <blockquote>
+          <p>&ldquo;The only model we have of a more intelligent thing being controlled by a less intelligent thing is a mother being controlled by her baby.&rdquo;<br />
+          &mdash; <a href="https://fortune.com/2025/08/14/godfather-of-ai-geoffrey-hinton-maternal-instincts-superintelligence/">Geoffrey Hinton, Nobel Prize in Physics 2024</a></p>
+        </blockquote>
+
+        <p>You don&rsquo;t control something that reasons by shouting louder. You do it by sharing context.</p>
+
+        <hr />
+
+        <h2>In Practice: Building a Framework for Skills</h2>
+
+        <p>I didn&rsquo;t rewrite 23 skills one by one. Instead, I built a framework &mdash; a skill creator &mdash; that defines how to think about a skill before writing it. The framework then guided the rewriting of everything else in a single session.</p>
+
+        <p>The core insight: <strong>every line in a skill competes for weight in the LLM&rsquo;s reasoning</strong>. A rule without context carries almost no weight &mdash; the model has no reason to prioritize it. An explanation with consequences carries enough weight to influence decisions even under pressure.</p>
+
+        <p>This led to three principles:</p>
+
+        <h3>1. The opening sets the frame, not the rule</h3>
+
+        <p>Before:</p>
+
+        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
+
+        <p>After:</p>
+
+        <blockquote>
+          <p>Every codebase is a record of accumulated decisions &mdash; naming conventions, directory layouts, compromises made for good reasons you haven&rsquo;t seen yet. What you discover in the first 2-3 files defines whether your solution fits or fights the project.</p>
+        </blockquote>
+
+        <p>The first version demands. The second version teaches. The agent reading the second version understands the stakes and applies that understanding even in situations the skill didn&rsquo;t anticipate.</p>
+
+        <h3>2. Anti-patterns need consequences</h3>
+
+        <p>Before (from a discipline skill):</p>
+
+        <ul>
+          <li>&ldquo;Pipe commands are dangerous. NEVER use pipes.&rdquo;</li>
+          <li>&ldquo;Quote all variables. ALWAYS.&rdquo;</li>
+        </ul>
+
+        <p>After (from the same skill, rewritten):</p>
+
+        <ul>
+          <li>&ldquo;When you reach for a pipe, you haven&rsquo;t looked for the flag yet. Most commands have a built-in option that eliminates the need to chain &mdash; and a pipe hides exit codes from the commands before the last one.&rdquo;</li>
+          <li>&ldquo;Unquoted <code>${VAR}</code> with spaces becomes multiple arguments. What looks like one path becomes a broken command.&rdquo;</li>
+        </ul>
+
+        <p>Before (from a domain skill):</p>
+
+        <ul>
+          <li>&ldquo;ALWAYS create a reusable module. NEVER use inline files.&rdquo;</li>
+        </ul>
+
+        <p>After:</p>
+
+        <ul>
+          <li>&ldquo;Every project organizes Terraform differently. Before creating any file, discover how this project does it: check if there&rsquo;s a modules directory, read 2-3 existing configs, follow whatever pattern dominates.&rdquo;</li>
+        </ul>
+
+        <p>Each one explains the <em>mechanism</em> that causes the failure, not just the failure itself. The agent reading these understands what goes wrong &mdash; and can apply that understanding to situations the skill never addressed.</p>
+
+        <h3>3. Skills match their type</h3>
+
+        <p>Not all skills need the same approach:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Purpose</th>
+              <th>Voice</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Discipline</strong></td>
+              <td>Enforces behavior under pressure</td>
+              <td>Blunt law + reasoned explanation</td>
+            </tr>
+            <tr>
+              <td><strong>Technique</strong></td>
+              <td>How to think about a problem</td>
+              <td>Mentor sharing experience</td>
+            </tr>
+            <tr>
+              <td><strong>Domain</strong></td>
+              <td>Project-specific patterns</td>
+              <td>Discovery guide, not prescription</td>
+            </tr>
+            <tr>
+              <td><strong>Reference</strong></td>
+              <td>Lookup tables, formats</td>
+              <td>Accuracy over tone</td>
+            </tr>
+            <tr>
+              <td><strong>Protocol</strong></td>
+              <td>State machines, contracts</td>
+              <td>Precision with explained transitions</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>A discipline skill needs a strong statement followed by the reasoning. A technique skill reads like a senior colleague explaining their approach. A domain skill guides you to discover the project&rsquo;s conventions rather than assuming a generic structure.</p>
+
+        <h3>4. Conciseness is weight</h3>
+
+        <p>Skills are injected into every agent interaction. Every line competes for attention in the model&rsquo;s context window. A verbose skill dilutes its own impact &mdash; the important reasoning gets buried under unnecessary words.</p>
+
+        <p>The budget matters: under 100 lines for always-loaded skills. Heavy reference material goes to separate files that the agent reads on demand. If a line doesn&rsquo;t add reasoning weight, it doesn&rsquo;t belong in the skill.</p>
+
+        <hr />
+
+        <h2>What Changed After the Refactor</h2>
+
+        <p>The same deployment task that had failed became the test. Same agent, same project, same Terraform codebase. The results:</p>
+
+        <ul>
+          <li>The agent investigated 11 existing files before creating anything</li>
+          <li>It discovered the project&rsquo;s module pattern on its own</li>
+          <li>It created a reusable module following established conventions</li>
+          <li>It went to review state before making changes &mdash; following the protocol because it understood <em>why</em> review matters, not because a rule said &ldquo;MUST&rdquo;</li>
+        </ul>
+
+        <p>In a separate test, a developer agent needed an Artifact Registry repository to push a Docker image. Previously, it would have created it with a quick <code>gcloud</code> command &mdash; the fastest path. After the skill rewrite, it recognized that the project manages AR repos through Terraform, flagged it as a dependency outside its scope, and reported it instead of taking a shortcut. The judgment formed by the skill held in a situation the skill never specifically addressed.</p>
+
+        <hr />
+
+        <h2>Closing Thoughts</h2>
+
+        <p>Building agentic systems means writing instructions for entities that already know how to reason. There are two layers, and knowing where each one belongs is the line that matters:</p>
+
+        <p><strong>The deterministic layer</strong> &mdash; contracts, hooks, validations &mdash; is where you write precise, absolute rules. A state machine that enforces PLAN &rarr; REVIEW &rarr; EXECUTE. A hook that blocks destructive commands. These are code. They should behave like code.</p>
+
+        <p><strong>The reasoning layer</strong> &mdash; skills, identities, investigation procedures &mdash; is where you write context, not commands. The LLM doesn&rsquo;t need you to tell it what to do. It needs enough context to figure out the right thing on its own.</p>
+
+        <blockquote>
+          <p><strong>When you confuse these layers &mdash; when you write skills like code and expect deterministic compliance from a reasoning engine &mdash; you get agents that ignore you. When you write skills like reasoning and let the deterministic layer handle enforcement, you get agents that think with you.</strong></p>
+        </blockquote>
+
+        <p class="closing-line"><em>Built with reasoning. Jorge Aguilar, 2025&ndash;2026.</em></p>
+      </div>
+      <div class="bilingual-content" lang="es" data-lang-section="es" hidden>
+        <p>Estaba desplegando una app interna sencilla en Cloud Run para nuestro equipo de R&amp;D. Nada complejo &mdash; un servicio containerizado con un par de secrets y una config de Terraform. El tipo de tarea que deber&iacute;a tomar una tarde.</p>
+
+        <p>Pero a mitad del proceso, empec&eacute; a notar un comportamiento extra&ntilde;o. Las skills estaban cargadas &mdash; eso lo pod&iacute;a verificar. Sin embargo, los agentes no estaban siguiendo ciertas instrucciones dentro de ellas. Algunos procedimientos se ejecutaban bien, otros eran completamente ignorados. Los outputs no eran consistentes.</p>
+
+        <p>Eso me meti&oacute; en un rabbit hole que dur&oacute; el resto de la noche.</p>
+
+        <hr />
+
+        <h2>El Problema: Reglas Sin Razonamiento</h2>
+
+        <p>Cuando abr&iacute; mis archivos de skills, encontr&eacute; l&iacute;neas como estas por todos lados:</p>
+
+        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
+
+        <pre><code>NEVER create resources without checking patterns.</code></pre>
+
+        <pre><code>MANDATORY: Run pre-flight checklist before creating files.</code></pre>
+
+        <p>En negrita. En may&uacute;sculas. Urgente. Y completamente ignorado.</p>
+
+        <p>Mis skills estaban llenas de exigencias sin razonamiento. Le dec&iacute;an al agente <em>qu&eacute;</em> hacer, pero nunca <em>por qu&eacute;</em> importaba.</p>
+
+        <hr />
+
+        <h2>La Investigaci&oacute;n: Qu&eacute; Funciona y Qu&eacute; No</h2>
+
+        <p>Analic&eacute; cada skill en mi sistema y compar&eacute; los que funcionaban contra los que se ignoraban. El patr&oacute;n era claro.</p>
+
+        <p><strong>Los skills que fallaban</strong> declaraban prohibiciones:</p>
+
+        <ul>
+          <li>&ldquo;NEVER create resources without checking patterns.&rdquo;</li>
+          <li>&ldquo;ALWAYS investigate before executing.&rdquo;</li>
+          <li>&ldquo;Do NOT skip the pre-flight checklist.&rdquo;</li>
+        </ul>
+
+        <p><strong>Los skills que funcionaban</strong> explicaban qu&eacute; se rompe:</p>
+
+        <ul>
+          <li>&ldquo;The orchestrator doesn&rsquo;t see the codebase. You do. Instructions are intent; the codebase is truth.&rdquo;</li>
+          <li>&ldquo;Every codebase is a record of accumulated decisions. What you discover in the first 2-3 files defines whether your solution fits or fights the project.&rdquo;</li>
+        </ul>
+
+        <p>Esto es lo que pas&oacute; en la pr&aacute;ctica: le ped&iacute; a un agente que creara infraestructura Terraform para un servicio de Cloud Run. El proyecto ten&iacute;a una convenci&oacute;n clara &mdash; m&oacute;dulos reutilizables en <code>tf_modules/</code>, consumidos por configs de Terragrunt en <code>tf_live/</code>. El skill de investigaci&oacute;n del agente le dec&iacute;a &ldquo;ALWAYS investigate before creating.&rdquo; El agente ten&iacute;a acceso al contexto del proyecto mostrando ambos directorios. Y aun as&iacute;, cre&oacute; archivos inline en vez de seguir el patr&oacute;n de m&oacute;dulos. Vio la convenci&oacute;n y la ignor&oacute;.</p>
+
+        <p>Cuando reescrib&iacute; el skill para explicar <em>por qu&eacute;</em> la investigaci&oacute;n importa &mdash; qu&eacute; sale mal cuando creas algo sin entender los patrones existentes &mdash; el mismo agente, misma tarea, mismo proyecto, investig&oacute; 11 archivos, descubri&oacute; la convenci&oacute;n de m&oacute;dulos por su cuenta, y cre&oacute; un m&oacute;dulo reutilizable siguiendo el patr&oacute;n establecido.</p>
+
+        <blockquote>
+          <p><strong>Mismas capacidades. Diferente razonamiento. Diferente resultado.</strong></p>
+        </blockquote>
+
+        <hr />
+
+        <h2>El Cambio: De Cumplimiento a Criterio</h2>
+
+        <p>Esto no es solo mi experiencia. Anthropic descubri&oacute; el mismo principio a nivel del modelo cuando construyeron la constituci&oacute;n de Claude:</p>
+
+        <blockquote>
+          <p>&ldquo;We believe that in order to be good actors in the world, AI models like Claude need to understand <strong>why</strong> we want them to behave in certain ways rather than just specifying <strong>what</strong> we want them to do.&rdquo;<br />
+          &mdash; <a href="https://www.anthropic.com/news/claudes-constitution">Claude&rsquo;s Constitution, Anthropic</a></p>
+        </blockquote>
+
+        <p>Pasaron de reglas prescriptivas (&ldquo;no hagas X&rdquo;) a ense&ntilde;ar el razonamiento detr&aacute;s del comportamiento. El paralelo con lo que encontr&eacute; en mis skills es exacto.</p>
+
+        <p>Geoffrey Hinton lo dice de forma m&aacute;s directa:</p>
+
+        <blockquote>
+          <p>&ldquo;The only model we have of a more intelligent thing being controlled by a less intelligent thing is a mother being controlled by her baby.&rdquo;<br />
+          &mdash; <a href="https://fortune.com/2025/08/14/godfather-of-ai-geoffrey-hinton-maternal-instincts-superintelligence/">Geoffrey Hinton, Premio Nobel de F&iacute;sica 2024</a></p>
+        </blockquote>
+
+        <p>No controlas algo que razona grit&aacute;ndole m&aacute;s fuerte. Lo haces compartiendo contexto.</p>
+
+        <hr />
+
+        <h2>En la Pr&aacute;ctica: Construyendo un Framework para Skills</h2>
+
+        <p>No reescrib&iacute; 23 skills uno por uno. En su lugar, constru&iacute; un framework &mdash; un skill creator &mdash; que define c&oacute;mo pensar sobre un skill antes de escribirlo. El framework luego gui&oacute; la reescritura de todo lo dem&aacute;s en una sola sesi&oacute;n.</p>
+
+        <p>El insight central: <strong>cada l&iacute;nea en un skill compite por peso en el razonamiento del LLM</strong>. Una regla sin contexto casi no tiene peso &mdash; el modelo no tiene raz&oacute;n para priorizarla. Una explicaci&oacute;n con consecuencias tiene suficiente peso para influir en decisiones incluso bajo presi&oacute;n.</p>
+
+        <p>Esto llev&oacute; a tres principios:</p>
+
+        <h3>1. La apertura establece el marco, no la regla</h3>
+
+        <p>Antes:</p>
+
+        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
+
+        <p>Despu&eacute;s:</p>
+
+        <blockquote>
+          <p>Every codebase is a record of accumulated decisions &mdash; naming conventions, directory layouts, compromises made for good reasons you haven&rsquo;t seen yet. What you discover in the first 2-3 files defines whether your solution fits or fights the project.</p>
+        </blockquote>
+
+        <p>La primera versi&oacute;n exige. La segunda ense&ntilde;a. El agente que lee la segunda versi&oacute;n entiende lo que est&aacute; en juego y aplica esa comprensi&oacute;n incluso en situaciones que el skill no anticip&oacute;.</p>
+
+        <h3>2. Los anti-patterns necesitan consecuencias</h3>
+
+        <p>Antes (de un skill de disciplina):</p>
+
+        <ul>
+          <li>&ldquo;Pipe commands are dangerous. NEVER use pipes.&rdquo;</li>
+          <li>&ldquo;Quote all variables. ALWAYS.&rdquo;</li>
+        </ul>
+
+        <p>Despu&eacute;s (del mismo skill, reescrito):</p>
+
+        <ul>
+          <li>&ldquo;When you reach for a pipe, you haven&rsquo;t looked for the flag yet. Most commands have a built-in option that eliminates the need to chain &mdash; and a pipe hides exit codes from the commands before the last one.&rdquo;</li>
+          <li>&ldquo;Unquoted <code>${VAR}</code> with spaces becomes multiple arguments. What looks like one path becomes a broken command.&rdquo;</li>
+        </ul>
+
+        <p>Antes (de un skill de dominio):</p>
+
+        <ul>
+          <li>&ldquo;ALWAYS create a reusable module. NEVER use inline files.&rdquo;</li>
+        </ul>
+
+        <p>Despu&eacute;s:</p>
+
+        <ul>
+          <li>&ldquo;Every project organizes Terraform differently. Before creating any file, discover how this project does it: check if there&rsquo;s a modules directory, read 2-3 existing configs, follow whatever pattern dominates.&rdquo;</li>
+        </ul>
+
+        <p>Cada uno explica el <em>mecanismo</em> que causa la falla, no solo la falla en s&iacute;. El agente que lee estos entiende qu&eacute; sale mal &mdash; y puede aplicar esa comprensi&oacute;n a situaciones que el skill nunca abord&oacute;.</p>
+
+        <h3>3. Los skills se ajustan a su tipo</h3>
+
+        <p>No todos los skills necesitan el mismo enfoque:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Prop&oacute;sito</th>
+              <th>Voz</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Discipline</strong></td>
+              <td>Refuerza comportamiento bajo presi&oacute;n</td>
+              <td>Ley directa + explicaci&oacute;n razonada</td>
+            </tr>
+            <tr>
+              <td><strong>Technique</strong></td>
+              <td>C&oacute;mo pensar sobre un problema</td>
+              <td>Mentor compartiendo experiencia</td>
+            </tr>
+            <tr>
+              <td><strong>Domain</strong></td>
+              <td>Patrones espec&iacute;ficos del proyecto</td>
+              <td>Gu&iacute;a de descubrimiento, no prescripci&oacute;n</td>
+            </tr>
+            <tr>
+              <td><strong>Reference</strong></td>
+              <td>Tablas de referencia, formatos</td>
+              <td>Precisi&oacute;n sobre tono</td>
+            </tr>
+            <tr>
+              <td><strong>Protocol</strong></td>
+              <td>M&aacute;quinas de estado, contratos</td>
+              <td>Precisi&oacute;n con transiciones explicadas</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Un skill de disciplina necesita una declaraci&oacute;n fuerte seguida del razonamiento. Un skill de t&eacute;cnica se lee como un colega senior explicando su enfoque. Un skill de dominio te gu&iacute;a a descubrir las convenciones del proyecto en vez de asumir una estructura gen&eacute;rica.</p>
+
+        <h3>4. La concisi&oacute;n es peso</h3>
+
+        <p>Los skills se inyectan en cada interacci&oacute;n del agente. Cada l&iacute;nea compite por atenci&oacute;n en la ventana de contexto del modelo. Un skill verboso diluye su propio impacto &mdash; el razonamiento importante queda enterrado bajo palabras innecesarias.</p>
+
+        <p>El presupuesto importa: menos de 100 l&iacute;neas para skills que se cargan siempre. El material de referencia pesado va a archivos separados que el agente lee bajo demanda. Si una l&iacute;nea no agrega peso de razonamiento, no pertenece al skill.</p>
+
+        <hr />
+
+        <h2>Qu&eacute; Cambi&oacute; Despu&eacute;s del Refactor</h2>
+
+        <p>La misma tarea de deployment que hab&iacute;a fallado se convirti&oacute; en la prueba. Mismo agente, mismo proyecto, mismo codebase de Terraform. Los resultados:</p>
+
+        <ul>
+          <li>El agente investig&oacute; 11 archivos existentes antes de crear nada</li>
+          <li>Descubri&oacute; el patr&oacute;n de m&oacute;dulos del proyecto por su cuenta</li>
+          <li>Cre&oacute; un m&oacute;dulo reutilizable siguiendo las convenciones establecidas</li>
+          <li>Pas&oacute; a estado de review antes de hacer cambios &mdash; siguiendo el protocolo porque entendi&oacute; <em>por qu&eacute;</em> el review importa, no porque una regla dijera &ldquo;MUST&rdquo;</li>
+        </ul>
+
+        <p>En una prueba aparte, un agente developer necesitaba un repositorio de Artifact Registry para hacer push de una imagen Docker. Antes, lo habr&iacute;a creado con un comando r&aacute;pido de <code>gcloud</code> &mdash; el camino m&aacute;s r&aacute;pido. Despu&eacute;s de la reescritura del skill, reconoci&oacute; que el proyecto administra repos de AR a trav&eacute;s de Terraform, lo flag&oacute; como una dependencia fuera de su alcance, y lo report&oacute; en vez de tomar un atajo. El criterio formado por el skill se mantuvo en una situaci&oacute;n que el skill nunca abord&oacute; espec&iacute;ficamente.</p>
+
+        <hr />
+
+        <h2>Reflexiones Finales</h2>
+
+        <p>Construir sistemas ag&eacute;nticos significa escribir instrucciones para entidades que ya saben razonar. Hay dos capas, y saber d&oacute;nde va cada una es la l&iacute;nea que importa:</p>
+
+        <p><strong>La capa determin&iacute;stica</strong> &mdash; contratos, hooks, validaciones &mdash; es donde escribes reglas precisas y absolutas. Una m&aacute;quina de estados que refuerza PLAN &rarr; REVIEW &rarr; EXECUTE. Un hook que bloquea comandos destructivos. Esto es c&oacute;digo. Deber&iacute;a comportarse como c&oacute;digo.</p>
+
+        <p><strong>La capa de razonamiento</strong> &mdash; skills, identidades, procedimientos de investigaci&oacute;n &mdash; es donde escribes contexto, no comandos. El LLM no necesita que le digas qu&eacute; hacer. Necesita suficiente contexto para descubrir lo correcto por su cuenta.</p>
+
+        <blockquote>
+          <p><strong>Cuando confundes estas capas &mdash; cuando escribes skills como c&oacute;digo y esperas cumplimiento determin&iacute;stico de un motor de razonamiento &mdash; obtienes agentes que te ignoran. Cuando escribes skills como razonamiento y dejas que la capa determin&iacute;stica se encargue del enforcement, obtienes agentes que piensan contigo.</strong></p>
+        </blockquote>
+
+        <p class="closing-line"><em>Construido con razonamiento. Jorge Aguilar, 2025&ndash;2026.</em></p>
+      </div>
