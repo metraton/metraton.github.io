@@ -14,7 +14,7 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
       <div class="bilingual-content" lang="en" data-lang-section="en">
         <p>I was deploying a simple internal app to Cloud Run for our R&amp;D team. Nothing complex &mdash; a straightforward containerized service with a couple of secrets and a Terraform config. The kind of task that should take an afternoon.</p>
 
-        <p>But halfway through, I started noticing strange behavior. The skills were loaded &mdash; I could verify that. Yet the agents weren&rsquo;t following certain instructions within them. Some procedures ran fine, others were completely skipped. The outputs weren&rsquo;t consistent.</p>
+        <p>But halfway through, I started noticing something off in how the task was being executed. The deployment wasn&rsquo;t failing &mdash; it was just&hellip; inconsistent. My first thought was that the skills weren&rsquo;t loading. I checked &mdash; they were. Every skill file was being injected correctly. And yet, the agents weren&rsquo;t following them. Some procedures ran fine, others were completely skipped. Same skills, same context, different behavior.</p>
 
         <p>This sent me down a rabbit hole that lasted the rest of the night.</p>
 
@@ -24,11 +24,11 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <p>When I opened my skill files, I found lines like these everywhere:</p>
 
-        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
-
-        <pre><code>NEVER create resources without checking patterns.</code></pre>
-
-        <pre><code>MANDATORY: Run pre-flight checklist before creating files.</code></pre>
+        <blockquote>
+          <p>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.<br />
+          NEVER create resources without checking patterns.<br />
+          MANDATORY: Run pre-flight checklist before creating files.</p>
+        </blockquote>
 
         <p>Bold. Capitalized. Urgent. And completely ignored.</p>
 
@@ -67,11 +67,11 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <h2>The Shift: From Compliance to Judgment</h2>
 
-        <p>This isn't just my experience. Anthropic discovered the same principle at the model level when they built Claude&rsquo;s constitution:</p>
+        <p>This isn&rsquo;t just my experience. Anthropic discovered the same principle at the model level when they built Claude&rsquo;s constitution:</p>
 
         <blockquote>
-          <p>&ldquo;We believe that in order to be good actors in the world, AI models like Claude need to understand <strong>why</strong> we want them to behave in certain ways rather than just specifying <strong>what</strong> we want them to do.&rdquo;<br />
-          &mdash; <a href="https://www.anthropic.com/news/claudes-constitution">Claude&rsquo;s Constitution, Anthropic</a></p>
+          <p>&ldquo;We think that in order to be good actors in the world, AI models like Claude need to understand <strong>why</strong> we want them to behave in certain ways, and we need to explain this to them rather than merely specify <strong>what</strong> we want them to do.&rdquo;<br />
+          &mdash; <a href="https://www.anthropic.com/news/claude-new-constitution">Claude&rsquo;s New Constitution, Anthropic</a></p>
         </blockquote>
 
         <p>They moved from prescriptive rules (&ldquo;don&rsquo;t do X&rdquo;) to teaching the reasoning behind the behavior. The parallel with what I found in my skills is exact.</p>
@@ -89,53 +89,100 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <h2>In Practice: Building a Framework for Skills</h2>
 
+        <p>That realization changed everything about how I approached the rewrite.</p>
+
         <p>I didn&rsquo;t rewrite 23 skills one by one. Instead, I built a framework &mdash; a skill creator &mdash; that defines how to think about a skill before writing it. The framework then guided the rewriting of everything else in a single session.</p>
 
         <p>The core insight: <strong>every line in a skill competes for weight in the LLM&rsquo;s reasoning</strong>. A rule without context carries almost no weight &mdash; the model has no reason to prioritize it. An explanation with consequences carries enough weight to influence decisions even under pressure.</p>
 
-        <p>This led to three principles:</p>
+        <p>This led to four principles:</p>
 
         <h3>1. The opening sets the frame, not the rule</h3>
 
-        <p>Before:</p>
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Before</div>
+              <div class="demo-tree">
+                <div class="demo-item">## Investigation Skill v1</div>
+                <div class="demo-item">INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</div>
+                <div class="demo-item">Before touching ANY file, run a full scan.</div>
+                <div class="demo-item">Do NOT skip steps. Do NOT assume patterns.</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">After</div>
+              <div class="demo-tree">
+                <div class="demo-item">Every codebase is a record of accumulated</div>
+                <div class="demo-item">decisions &mdash; naming conventions, directory</div>
+                <div class="demo-item">layouts, compromises made for good reasons</div>
+                <div class="demo-item">you haven&rsquo;t seen yet. What you discover in</div>
+                <div class="demo-item">the first 2-3 files defines whether your</div>
+                <div class="demo-item">solution fits or fights the project.</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>The first version demands. The second version teaches.</strong>
+          </div>
+        </div>
 
-        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
-
-        <p>After:</p>
-
-        <blockquote>
-          <p>Every codebase is a record of accumulated decisions &mdash; naming conventions, directory layouts, compromises made for good reasons you haven&rsquo;t seen yet. What you discover in the first 2-3 files defines whether your solution fits or fights the project.</p>
-        </blockquote>
-
-        <p>The first version demands. The second version teaches. The agent reading the second version understands the stakes and applies that understanding even in situations the skill didn&rsquo;t anticipate.</p>
+        <p>The agent reading the second version understands the stakes and applies that understanding even in situations the skill didn&rsquo;t anticipate.</p>
 
         <h3>2. Anti-patterns need consequences</h3>
 
-        <p>Before (from a discipline skill):</p>
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Before</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;Pipe commands are dangerous.</div>
+                <div class="demo-item">NEVER use pipes.&rdquo;</div>
+                <div class="demo-item">&nbsp;</div>
+                <div class="demo-item">&ldquo;Quote all variables. ALWAYS.&rdquo;</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">After</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;When you reach for a pipe, you</div>
+                <div class="demo-item">haven&rsquo;t looked for the flag yet.&rdquo;</div>
+                <div class="demo-item">&nbsp;</div>
+                <div class="demo-item">&ldquo;Unquoted ${VAR} with spaces becomes</div>
+                <div class="demo-item">multiple arguments.&rdquo;</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>Discipline skill:</strong> Rules become reasoning when they explain the mechanism.
+          </div>
+        </div>
 
-        <ul>
-          <li>&ldquo;Pipe commands are dangerous. NEVER use pipes.&rdquo;</li>
-          <li>&ldquo;Quote all variables. ALWAYS.&rdquo;</li>
-        </ul>
-
-        <p>After (from the same skill, rewritten):</p>
-
-        <ul>
-          <li>&ldquo;When you reach for a pipe, you haven&rsquo;t looked for the flag yet. Most commands have a built-in option that eliminates the need to chain &mdash; and a pipe hides exit codes from the commands before the last one.&rdquo;</li>
-          <li>&ldquo;Unquoted <code>${VAR}</code> with spaces becomes multiple arguments. What looks like one path becomes a broken command.&rdquo;</li>
-        </ul>
-
-        <p>Before (from a domain skill):</p>
-
-        <ul>
-          <li>&ldquo;ALWAYS create a reusable module. NEVER use inline files.&rdquo;</li>
-        </ul>
-
-        <p>After:</p>
-
-        <ul>
-          <li>&ldquo;Every project organizes Terraform differently. Before creating any file, discover how this project does it: check if there&rsquo;s a modules directory, read 2-3 existing configs, follow whatever pattern dominates.&rdquo;</li>
-        </ul>
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Before</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;ALWAYS create a reusable module.</div>
+                <div class="demo-item">NEVER use inline files.&rdquo;</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">After</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;Every project organizes Terraform</div>
+                <div class="demo-item">differently. Before creating any file,</div>
+                <div class="demo-item">discover how this project does it.&rdquo;</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>Domain skill:</strong> Discovery guides adapt. Prescriptions break.
+          </div>
+        </div>
 
         <p>Each one explains the <em>mechanism</em> that causes the failure, not just the failure itself. The agent reading these understands what goes wrong &mdash; and can apply that understanding to situations the skill never addressed.</p>
 
@@ -143,65 +190,34 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <p>Not all skills need the same approach:</p>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Type</th>
-              <th>Purpose</th>
-              <th>Voice</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Discipline</strong></td>
-              <td>Enforces behavior under pressure</td>
-              <td>Blunt law + reasoned explanation</td>
-            </tr>
-            <tr>
-              <td><strong>Technique</strong></td>
-              <td>How to think about a problem</td>
-              <td>Mentor sharing experience</td>
-            </tr>
-            <tr>
-              <td><strong>Domain</strong></td>
-              <td>Project-specific patterns</td>
-              <td>Discovery guide, not prescription</td>
-            </tr>
-            <tr>
-              <td><strong>Reference</strong></td>
-              <td>Lookup tables, formats</td>
-              <td>Accuracy over tone</td>
-            </tr>
-            <tr>
-              <td><strong>Protocol</strong></td>
-              <td>State machines, contracts</td>
-              <td>Precision with explained transitions</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="skills-grid">
+          <div class="lead-agent">
+            <div class="lead-title">TYPE &rarr; PURPOSE &rarr; VOICE</div>
+            <div class="lead-subtitle">What a skill is defines how it reads</div>
+          </div>
+          <div class="subagent-box"><div class="subagent-title">Discipline</div><div class="subagent-desc">Enforces behavior under pressure &mdash; Blunt law + reasoned explanation</div></div>
+          <div class="subagent-box"><div class="subagent-title">Technique</div><div class="subagent-desc">How to think about a problem &mdash; Mentor sharing experience</div></div>
+          <div class="subagent-box"><div class="subagent-title">Domain</div><div class="subagent-desc">Project-specific patterns &mdash; Discovery guide, not prescription</div></div>
+          <div class="subagent-box"><div class="subagent-title">Reference</div><div class="subagent-desc">Lookup tables, formats &mdash; Accuracy over tone</div></div>
+          <div class="subagent-box"><div class="subagent-title">Protocol</div><div class="subagent-desc">State machines, contracts &mdash; Precision with explained transitions</div></div>
+        </div>
 
         <p>A discipline skill needs a strong statement followed by the reasoning. A technique skill reads like a senior colleague explaining their approach. A domain skill guides you to discover the project&rsquo;s conventions rather than assuming a generic structure.</p>
 
         <h3>4. Conciseness is weight</h3>
 
-        <p>Skills are injected into every agent interaction. Every line competes for attention in the model&rsquo;s context window. A verbose skill dilutes its own impact &mdash; the important reasoning gets buried under unnecessary words.</p>
-
-        <p>The budget matters: under 100 lines for always-loaded skills. Heavy reference material goes to separate files that the agent reads on demand. If a line doesn&rsquo;t add reasoning weight, it doesn&rsquo;t belong in the skill.</p>
+        <div class="callout">
+          <p>Skills are injected into every agent interaction. Every line competes for attention in the model&rsquo;s context window. A verbose skill dilutes its own impact &mdash; the important reasoning gets buried under unnecessary words.</p>
+          <p>The budget matters: under 100 lines for always-loaded skills. Heavy reference material goes to separate files that the agent reads on demand. If a line doesn&rsquo;t add reasoning weight, it doesn&rsquo;t belong in the skill.</p>
+        </div>
 
         <hr />
 
         <h2>What Changed After the Refactor</h2>
 
-        <p>The same deployment task that had failed became the test. Same agent, same project, same Terraform codebase. The results:</p>
+<p>After rewriting the skills, the first thing I noticed wasn&rsquo;t a single success &mdash; it was consistency. The same tasks that had produced unpredictable results were now resolving the same way, every time. Agents investigated before creating. They followed conventions they discovered, not just conventions they were told about.</p>
 
-        <ul>
-          <li>The agent investigated 11 existing files before creating anything</li>
-          <li>It discovered the project&rsquo;s module pattern on its own</li>
-          <li>It created a reusable module following established conventions</li>
-          <li>It went to review state before making changes &mdash; following the protocol because it understood <em>why</em> review matters, not because a rule said &ldquo;MUST&rdquo;</li>
-        </ul>
-
-        <p>In a separate test, a developer agent needed an Artifact Registry repository to push a Docker image. Previously, it would have created it with a quick <code>gcloud</code> command &mdash; the fastest path. After the skill rewrite, it recognized that the project manages AR repos through Terraform, flagged it as a dependency outside its scope, and reported it instead of taking a shortcut. The judgment formed by the skill held in a situation the skill never specifically addressed.</p>
+<p>But the real test came from a situation I hadn&rsquo;t planned for. A developer agent needed an Artifact Registry repository to push a Docker image. Previously, it would have created it with a quick <code>gcloud</code> command &mdash; the fastest path. After the skill rewrite, it recognized that the project manages AR repos through Terraform, marked it as a dependency outside its scope, and reported it instead of taking a shortcut. The judgment formed by the skill held in a situation the skill never specifically addressed.</p>
 
         <hr />
 
@@ -222,7 +238,7 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
       <div class="bilingual-content" lang="es" data-lang-section="es" hidden>
         <p>Estaba desplegando una app interna sencilla en Cloud Run para nuestro equipo de R&amp;D. Nada complejo &mdash; un servicio containerizado con un par de secrets y una config de Terraform. El tipo de tarea que deber&iacute;a tomar una tarde.</p>
 
-        <p>Pero a mitad del proceso, empec&eacute; a notar un comportamiento extra&ntilde;o. Las skills estaban cargadas &mdash; eso lo pod&iacute;a verificar. Sin embargo, los agentes no estaban siguiendo ciertas instrucciones dentro de ellas. Algunos procedimientos se ejecutaban bien, otros eran completamente ignorados. Los outputs no eran consistentes.</p>
+        <p>Pero a mitad del proceso, empec&eacute; a notar algo raro en c&oacute;mo se estaba ejecutando la tarea. El deploy no estaba fallando &mdash; simplemente era&hellip; inconsistente. Mi primera sospecha fue que los skills no se estaban cargando. Verifiqu&eacute; &mdash; s&iacute; estaban. Cada archivo de skill se inyectaba correctamente. Y aun as&iacute;, los agentes no las segu&iacute;an. Algunos procedimientos se ejecutaban bien, otros eran completamente ignorados. Mismas skills, mismo contexto, diferente comportamiento.</p>
 
         <p>Eso me meti&oacute; en un rabbit hole que dur&oacute; el resto de la noche.</p>
 
@@ -232,11 +248,11 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <p>Cuando abr&iacute; mis archivos de skills, encontr&eacute; l&iacute;neas como estas por todos lados:</p>
 
-        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
-
-        <pre><code>NEVER create resources without checking patterns.</code></pre>
-
-        <pre><code>MANDATORY: Run pre-flight checklist before creating files.</code></pre>
+        <blockquote>
+          <p>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.<br />
+          NEVER create resources without checking patterns.<br />
+          MANDATORY: Run pre-flight checklist before creating files.</p>
+        </blockquote>
 
         <p>En negrita. En may&uacute;sculas. Urgente. Y completamente ignorado.</p>
 
@@ -278,8 +294,8 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
         <p>Esto no es solo mi experiencia. Anthropic descubri&oacute; el mismo principio a nivel del modelo cuando construyeron la constituci&oacute;n de Claude:</p>
 
         <blockquote>
-          <p>&ldquo;We believe that in order to be good actors in the world, AI models like Claude need to understand <strong>why</strong> we want them to behave in certain ways rather than just specifying <strong>what</strong> we want them to do.&rdquo;<br />
-          &mdash; <a href="https://www.anthropic.com/news/claudes-constitution">Claude&rsquo;s Constitution, Anthropic</a></p>
+          <p>&ldquo;We think that in order to be good actors in the world, AI models like Claude need to understand <strong>why</strong> we want them to behave in certain ways, and we need to explain this to them rather than merely specify <strong>what</strong> we want them to do.&rdquo;<br />
+          &mdash; <a href="https://www.anthropic.com/news/claude-new-constitution">Claude&rsquo;s New Constitution, Anthropic</a></p>
         </blockquote>
 
         <p>Pasaron de reglas prescriptivas (&ldquo;no hagas X&rdquo;) a ense&ntilde;ar el razonamiento detr&aacute;s del comportamiento. El paralelo con lo que encontr&eacute; en mis skills es exacto.</p>
@@ -297,53 +313,100 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <h2>En la Pr&aacute;ctica: Construyendo un Framework para Skills</h2>
 
+        <p>Esa revelaci&oacute;n cambi&oacute; por completo c&oacute;mo abord&eacute; la reescritura.</p>
+
         <p>No reescrib&iacute; 23 skills uno por uno. En su lugar, constru&iacute; un framework &mdash; un skill creator &mdash; que define c&oacute;mo pensar sobre un skill antes de escribirlo. El framework luego gui&oacute; la reescritura de todo lo dem&aacute;s en una sola sesi&oacute;n.</p>
 
         <p>El insight central: <strong>cada l&iacute;nea en un skill compite por peso en el razonamiento del LLM</strong>. Una regla sin contexto casi no tiene peso &mdash; el modelo no tiene raz&oacute;n para priorizarla. Una explicaci&oacute;n con consecuencias tiene suficiente peso para influir en decisiones incluso bajo presi&oacute;n.</p>
 
-        <p>Esto llev&oacute; a tres principios:</p>
+        <p>Esto llev&oacute; a cuatro principios:</p>
 
         <h3>1. La apertura establece el marco, no la regla</h3>
 
-        <p>Antes:</p>
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Antes</div>
+              <div class="demo-tree">
+                <div class="demo-item">## Investigation Skill v1</div>
+                <div class="demo-item">INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</div>
+                <div class="demo-item">Before touching ANY file, run a full scan.</div>
+                <div class="demo-item">Do NOT skip steps. Do NOT assume patterns.</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">Despu&eacute;s</div>
+              <div class="demo-tree">
+                <div class="demo-item">Every codebase is a record of accumulated</div>
+                <div class="demo-item">decisions &mdash; naming conventions, directory</div>
+                <div class="demo-item">layouts, compromises made for good reasons</div>
+                <div class="demo-item">you haven&rsquo;t seen yet. What you discover in</div>
+                <div class="demo-item">the first 2-3 files defines whether your</div>
+                <div class="demo-item">solution fits or fights the project.</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>La primera versi&oacute;n exige. La segunda ense&ntilde;a.</strong>
+          </div>
+        </div>
 
-        <pre><code>INVESTIGATE FIRST. ALWAYS. NO EXCEPTIONS.</code></pre>
-
-        <p>Despu&eacute;s:</p>
-
-        <blockquote>
-          <p>Every codebase is a record of accumulated decisions &mdash; naming conventions, directory layouts, compromises made for good reasons you haven&rsquo;t seen yet. What you discover in the first 2-3 files defines whether your solution fits or fights the project.</p>
-        </blockquote>
-
-        <p>La primera versi&oacute;n exige. La segunda ense&ntilde;a. El agente que lee la segunda versi&oacute;n entiende lo que est&aacute; en juego y aplica esa comprensi&oacute;n incluso en situaciones que el skill no anticip&oacute;.</p>
+        <p>El agente que lee la segunda versi&oacute;n entiende lo que est&aacute; en juego y aplica esa comprensi&oacute;n incluso en situaciones que el skill no anticip&oacute;.</p>
 
         <h3>2. Los anti-patterns necesitan consecuencias</h3>
 
-        <p>Antes (de un skill de disciplina):</p>
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Antes</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;Pipe commands are dangerous.</div>
+                <div class="demo-item">NEVER use pipes.&rdquo;</div>
+                <div class="demo-item">&nbsp;</div>
+                <div class="demo-item">&ldquo;Quote all variables. ALWAYS.&rdquo;</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">Despu&eacute;s</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;When you reach for a pipe, you</div>
+                <div class="demo-item">haven&rsquo;t looked for the flag yet.&rdquo;</div>
+                <div class="demo-item">&nbsp;</div>
+                <div class="demo-item">&ldquo;Unquoted ${VAR} with spaces becomes</div>
+                <div class="demo-item">multiple arguments.&rdquo;</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>Skill de disciplina:</strong> Las reglas se vuelven razonamiento cuando explican el mecanismo.
+          </div>
+        </div>
 
-        <ul>
-          <li>&ldquo;Pipe commands are dangerous. NEVER use pipes.&rdquo;</li>
-          <li>&ldquo;Quote all variables. ALWAYS.&rdquo;</li>
-        </ul>
-
-        <p>Despu&eacute;s (del mismo skill, reescrito):</p>
-
-        <ul>
-          <li>&ldquo;When you reach for a pipe, you haven&rsquo;t looked for the flag yet. Most commands have a built-in option that eliminates the need to chain &mdash; and a pipe hides exit codes from the commands before the last one.&rdquo;</li>
-          <li>&ldquo;Unquoted <code>${VAR}</code> with spaces becomes multiple arguments. What looks like one path becomes a broken command.&rdquo;</li>
-        </ul>
-
-        <p>Antes (de un skill de dominio):</p>
-
-        <ul>
-          <li>&ldquo;ALWAYS create a reusable module. NEVER use inline files.&rdquo;</li>
-        </ul>
-
-        <p>Despu&eacute;s:</p>
-
-        <ul>
-          <li>&ldquo;Every project organizes Terraform differently. Before creating any file, discover how this project does it: check if there&rsquo;s a modules directory, read 2-3 existing configs, follow whatever pattern dominates.&rdquo;</li>
-        </ul>
+        <div class="file-structure-demo">
+          <div class="demo-grid">
+            <div class="demo-column">
+              <div class="demo-badge before">Antes</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;ALWAYS create a reusable module.</div>
+                <div class="demo-item">NEVER use inline files.&rdquo;</div>
+              </div>
+            </div>
+            <div class="demo-arrow">&rarr;</div>
+            <div class="demo-column">
+              <div class="demo-badge after">Despu&eacute;s</div>
+              <div class="demo-tree">
+                <div class="demo-item">&ldquo;Every project organizes Terraform</div>
+                <div class="demo-item">differently. Before creating any file,</div>
+                <div class="demo-item">discover how this project does it.&rdquo;</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-insight">
+            <strong>Skill de dominio:</strong> Las gu&iacute;as de descubrimiento se adaptan. Las prescripciones se rompen.
+          </div>
+        </div>
 
         <p>Cada uno explica el <em>mecanismo</em> que causa la falla, no solo la falla en s&iacute;. El agente que lee estos entiende qu&eacute; sale mal &mdash; y puede aplicar esa comprensi&oacute;n a situaciones que el skill nunca abord&oacute;.</p>
 
@@ -351,65 +414,34 @@ excerpt_es: "Cuando le gritas reglas a un motor de razonamiento, las racionaliza
 
         <p>No todos los skills necesitan el mismo enfoque:</p>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Tipo</th>
-              <th>Prop&oacute;sito</th>
-              <th>Voz</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Discipline</strong></td>
-              <td>Refuerza comportamiento bajo presi&oacute;n</td>
-              <td>Ley directa + explicaci&oacute;n razonada</td>
-            </tr>
-            <tr>
-              <td><strong>Technique</strong></td>
-              <td>C&oacute;mo pensar sobre un problema</td>
-              <td>Mentor compartiendo experiencia</td>
-            </tr>
-            <tr>
-              <td><strong>Domain</strong></td>
-              <td>Patrones espec&iacute;ficos del proyecto</td>
-              <td>Gu&iacute;a de descubrimiento, no prescripci&oacute;n</td>
-            </tr>
-            <tr>
-              <td><strong>Reference</strong></td>
-              <td>Tablas de referencia, formatos</td>
-              <td>Precisi&oacute;n sobre tono</td>
-            </tr>
-            <tr>
-              <td><strong>Protocol</strong></td>
-              <td>M&aacute;quinas de estado, contratos</td>
-              <td>Precisi&oacute;n con transiciones explicadas</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="skills-grid">
+          <div class="lead-agent">
+            <div class="lead-title">TIPO &rarr; PROP&Oacute;SITO &rarr; VOZ</div>
+            <div class="lead-subtitle">Lo que un skill es define c&oacute;mo se lee</div>
+          </div>
+          <div class="subagent-box"><div class="subagent-title">Discipline</div><div class="subagent-desc">Refuerza comportamiento bajo presi&oacute;n &mdash; Ley directa + explicaci&oacute;n razonada</div></div>
+          <div class="subagent-box"><div class="subagent-title">Technique</div><div class="subagent-desc">C&oacute;mo pensar sobre un problema &mdash; Mentor compartiendo experiencia</div></div>
+          <div class="subagent-box"><div class="subagent-title">Domain</div><div class="subagent-desc">Patrones espec&iacute;ficos del proyecto &mdash; Gu&iacute;a de descubrimiento, no prescripci&oacute;n</div></div>
+          <div class="subagent-box"><div class="subagent-title">Reference</div><div class="subagent-desc">Tablas de referencia, formatos &mdash; Precisi&oacute;n sobre tono</div></div>
+          <div class="subagent-box"><div class="subagent-title">Protocol</div><div class="subagent-desc">M&aacute;quinas de estado, contratos &mdash; Precisi&oacute;n con transiciones explicadas</div></div>
+        </div>
 
         <p>Un skill de disciplina necesita una declaraci&oacute;n fuerte seguida del razonamiento. Un skill de t&eacute;cnica se lee como un colega senior explicando su enfoque. Un skill de dominio te gu&iacute;a a descubrir las convenciones del proyecto en vez de asumir una estructura gen&eacute;rica.</p>
 
         <h3>4. La concisi&oacute;n es peso</h3>
 
-        <p>Los skills se inyectan en cada interacci&oacute;n del agente. Cada l&iacute;nea compite por atenci&oacute;n en la ventana de contexto del modelo. Un skill verboso diluye su propio impacto &mdash; el razonamiento importante queda enterrado bajo palabras innecesarias.</p>
-
-        <p>El presupuesto importa: menos de 100 l&iacute;neas para skills que se cargan siempre. El material de referencia pesado va a archivos separados que el agente lee bajo demanda. Si una l&iacute;nea no agrega peso de razonamiento, no pertenece al skill.</p>
+        <div class="callout">
+          <p>Los skills se inyectan en cada interacci&oacute;n del agente. Cada l&iacute;nea compite por atenci&oacute;n en la ventana de contexto del modelo. Un skill verboso diluye su propio impacto &mdash; el razonamiento importante queda enterrado bajo palabras innecesarias.</p>
+          <p>El presupuesto importa: menos de 100 l&iacute;neas para skills que se cargan siempre. El material de referencia pesado va a archivos separados que el agente lee bajo demanda. Si una l&iacute;nea no agrega peso de razonamiento, no pertenece al skill.</p>
+        </div>
 
         <hr />
 
         <h2>Qu&eacute; Cambi&oacute; Despu&eacute;s del Refactor</h2>
 
-        <p>La misma tarea de deployment que hab&iacute;a fallado se convirti&oacute; en la prueba. Mismo agente, mismo proyecto, mismo codebase de Terraform. Los resultados:</p>
+<p>Despu&eacute;s de reescribir los skills, lo primero que not&eacute; no fue un &eacute;xito puntual &mdash; fue la consistencia. Las mismas tareas que hab&iacute;an producido resultados impredecibles ahora se resolv&iacute;an de la misma manera, siempre. Los agentes investigaban antes de crear. Segu&iacute;an convenciones que descubr&iacute;an, no solo convenciones que se les indicaban.</p>
 
-        <ul>
-          <li>El agente investig&oacute; 11 archivos existentes antes de crear nada</li>
-          <li>Descubri&oacute; el patr&oacute;n de m&oacute;dulos del proyecto por su cuenta</li>
-          <li>Cre&oacute; un m&oacute;dulo reutilizable siguiendo las convenciones establecidas</li>
-          <li>Pas&oacute; a estado de review antes de hacer cambios &mdash; siguiendo el protocolo porque entendi&oacute; <em>por qu&eacute;</em> el review importa, no porque una regla dijera &ldquo;MUST&rdquo;</li>
-        </ul>
-
-        <p>En una prueba aparte, un agente developer necesitaba un repositorio de Artifact Registry para hacer push de una imagen Docker. Antes, lo habr&iacute;a creado con un comando r&aacute;pido de <code>gcloud</code> &mdash; el camino m&aacute;s r&aacute;pido. Despu&eacute;s de la reescritura del skill, reconoci&oacute; que el proyecto administra repos de AR a trav&eacute;s de Terraform, lo flag&oacute; como una dependencia fuera de su alcance, y lo report&oacute; en vez de tomar un atajo. El criterio formado por el skill se mantuvo en una situaci&oacute;n que el skill nunca abord&oacute; espec&iacute;ficamente.</p>
+<p>Pero la verdadera prueba vino de una situaci&oacute;n que no hab&iacute;a planeado. Un agente developer necesitaba un repositorio de Artifact Registry para subir una imagen Docker. Antes, lo habr&iacute;a creado con un comando r&aacute;pido de <code>gcloud</code> &mdash; el camino m&aacute;s corto. Despu&eacute;s de la reescritura del skill, reconoci&oacute; que el proyecto gestiona los repos de AR a trav&eacute;s de Terraform, lo marc&oacute; como una dependencia fuera de su alcance, y lo report&oacute; en vez de tomar un atajo. El criterio formado por el skill se mantuvo en una situaci&oacute;n que el skill nunca abord&oacute; espec&iacute;ficamente.</p>
 
         <hr />
 

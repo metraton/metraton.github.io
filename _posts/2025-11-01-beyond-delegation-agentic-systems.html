@@ -49,29 +49,29 @@ excerpt_es: "En ingenier&iacute;a de software, un objeto que hace todo termina s
             </div>
             <div class="chapter-diagram">
               <pre>
-                          User Request
-                                ↓
-┌──────────────────────────────────────────────────────────────┐
-│                  CLAUDE CODE (Orchestrator)                  │
-└───────────────────────────────┬──────────────────────────────┘
-                                │
-                       Reads  → project-context.json
-                       Builds → context contract payload
-                                │
-┌──────────┬──────────┬──────────────┬──────────────┬──────────┐
-│terraform │ gitops   │     gcp      │     aws      │  devops  │
-│architect │ operator │troubleshooter│troubleshooter│developer │
-└────▲─────┴────▲─────┴──────▲───────┴──────▲───────┴────▲─────┘
-     │          │            │              │            │
-     └──────────┴────────────┴──────────────┴────────────┘
-                                │
-     Analyze → Plan → Ask User → Execute → Verify → Report
-                                │
-                                ↓
-┌──────────────────────────────────────────────────────────────┐
-│                       Live Environment                       │
-│         GKE | Cloud SQL/RDS | VPCs | K8s | Git repos         │
-└──────────────────────────────────────────────────────────────┘
+                User Request
+                     ↓
+┌─────────────────────────────────────────────┐
+│        CLAUDE CODE (Orchestrator)           │
+└──────────────────────┬──────────────────────┘
+                       │
+              Reads  → project-context.json
+              Builds → context contract
+                       │
+┌─────────┬────────┬─────────┬─────────┬─────────┐
+│terraform│ gitops │   gcp   │   aws   │ devops  │
+│architect│operator│ trouble │ trouble │developer│
+└───▲─────┴───▲────┴────▲────┴────▲────┴───▲─────┘
+    │         │         │         │        │
+    └─────────┴─────────┴─────────┴────────┘
+                       │
+  Analyze → Plan → Ask User → Execute → Report
+                       │
+                       ↓
+┌─────────────────────────────────────────────┐
+│              Live Environment               │
+│    GKE | Cloud SQL/RDS | VPCs | K8s | Git   │
+└─────────────────────────────────────────────┘
               </pre>
             </div>
           </div>
@@ -301,29 +301,29 @@ subagent_stop.py  (session report)
             </div>
             <div class="chapter-diagram">
               <pre>
-                          User Request
-                                ↓
-┌──────────────────────────────────────────────────────────────┐
-│                  CLAUDE CODE (Orquestador)                   │
-└───────────────────────────────┬──────────────────────────────┘
-                                │
-                       Reads  → project-context.json
-                       Builds → context contract payload
-                                │
-┌──────────┬──────────┬──────────────┬──────────────┬──────────┐
-│terraform │ gitops   │     gcp      │     aws      │  devops  │
-│architect │ operator │troubleshooter│troubleshooter│developer │
-└────▲─────┴────▲─────┴──────▲───────┴──────▲───────┴────▲─────┘
-     │          │            │              │            │
-     └──────────┴────────────┴──────────────┴────────────┘
-                                │
-     Analyze → Plan → Ask User → Execute → Verify → Report
-                                │
-                                ↓
-┌──────────────────────────────────────────────────────────────┐
-│                       Live Environment                       │
-│         GKE | Cloud SQL/RDS | VPCs | K8s | Git repos         │
-└──────────────────────────────────────────────────────────────┘
+                User Request
+                     ↓
+┌─────────────────────────────────────────────┐
+│         CLAUDE CODE (Orquestador)           │
+└──────────────────────┬──────────────────────┘
+                       │
+              Reads  → project-context.json
+              Builds → context contract
+                       │
+┌─────────┬────────┬─────────┬─────────┬─────────┐
+│terraform│ gitops │   gcp   │   aws   │ devops  │
+│architect│operator│ trouble │ trouble │developer│
+└───▲─────┴───▲────┴────▲────┴────▲────┴───▲─────┘
+    │         │         │         │        │
+    └─────────┴─────────┴─────────┴────────┘
+                       │
+  Analyze → Plan → Ask User → Execute → Report
+                       │
+                       ↓
+┌─────────────────────────────────────────────┐
+│              Live Environment               │
+│    GKE | Cloud SQL/RDS | VPCs | K8s | Git   │
+└─────────────────────────────────────────────┘
               </pre>
             </div>
           </div>

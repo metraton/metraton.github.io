@@ -168,6 +168,7 @@
       color: var(--text-primary);
       line-height: 1.3;
       font-weight: 600;
+      scroll-margin-top: 60px;
     }
 
     h1 {
@@ -443,7 +444,7 @@
     }
 
     /* Grid placement for subagents */
-    .lead-agent { grid-area: lead; }
+    .subagents-grid .lead-agent { grid-area: lead; }
     .subagent-box.terraform { grid-area: terraform; }
     .subagent-box.devops { grid-area: devops; }
     .subagent-box.gitops { grid-area: gitops; }
@@ -493,6 +494,37 @@
       }
     }
 
+    /* Skills Type Grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      margin: 1.5rem 0;
+      scroll-margin-top: 60px;
+    }
+
+    .skills-grid .lead-agent {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .skills-grid .subagent-box {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 960px) and (min-width: 769px) {
+      .skills-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 768px) {
       .demo-grid {
         grid-template-columns: 1fr;
@@ -524,6 +556,7 @@
     /* Chapter layout for agentic-workflows post */
     .chapter {
       margin-top: 1.5rem;
+      scroll-margin-top: 60px;
     }
 
     .chapter-layout {
@@ -570,10 +603,10 @@
     .chapter-diagram pre,
     .diagram-centered pre {
       margin: 0;
-      font-size: clamp(0.65rem, 0.9vw, 0.85rem);
+      font-size: clamp(0.55rem, 0.85vw, 0.8rem);
       line-height: 1.35;
       width: min(100%, 740px);
-      overflow-x: auto;
+      overflow-x: hidden;
     }
 
     @media (max-width: 960px) {
@@ -599,6 +632,27 @@
         right: 15px;
         padding: 6px 12px;
         font-size: 13px;
+      }
+      .lang-toggle {
+        top: 15px;
+        right: 105px;
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .theme-toggle,
+      .lang-toggle {
+        top: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+      }
+      .theme-toggle {
+        right: 10px;
+      }
+      .lang-toggle {
+        right: 90px;
       }
     }
 
