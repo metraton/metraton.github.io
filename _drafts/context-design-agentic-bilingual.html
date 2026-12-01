@@ -1,0 +1,318 @@
+---
+title: "Context Design & Agentic — Bilingual"
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Design & Agentic — Bilingual</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root {
+      --cream: #f7f3e9;
+      --ink: #0f0f0f;
+      --ink-2: #2a2a2a;
+      --muted: #6b6b6b;
+      --border: #e6dfcf;
+      --card: #ffffff;
+      --radius: 14px;
+      --shadow: 0 6px 30px rgba(0,0,0,.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --cream: #111110;
+        --ink: #f5f5f5;
+        --ink-2: #e7e7e7;
+        --muted: #bdbdbd;
+        --border: #242424;
+        --card: #151515;
+        --shadow: 0 10px 40px rgba(0,0,0,.35);
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .container {
+      max-width: 980px;
+      margin: 40px auto 96px;
+      padding: 0 20px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Courier New", monospace;
+      background: var(--card);
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .actions {
+      display: flex; gap: 10px; align-items: center;
+    }
+    button.icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+      user-select: none;
+    }
+    button.icon-btn:active { transform: translateY(1px) }
+    .lang-icon { font-size: 16px }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin: 16px 0 22px;
+    }
+    h1, h2, h3 {
+      line-height: 1.25;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    h1 { font-size: clamp(28px, 4.5vw, 40px); }
+    h2 { font-size: clamp(22px, 3.2vw, 28px); margin-top: 18px; }
+    h3 { font-size: clamp(18px, 2.6vw, 22px); margin-top: 14px; }
+    p { margin: 10px 0 10px; color: var(--ink-2); }
+    ul, ol { padding-left: 22px; margin: 8px 0 10px; color: var(--ink-2) }
+    code, pre, .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Courier New", monospace;
+      background: color-mix(in oklab, var(--card) 70%, var(--cream));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    code, .kbd { padding: 2px 6px }
+    pre { padding: 14px; overflow:auto }
+    hr {
+      border: none;
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0 18px;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 880px) {
+      .grid.two { grid-template-columns: 1fr 1fr; }
+      .grid.three { grid-template-columns: repeat(3, 1fr); }
+    }
+    /* Language visibility */
+    [lang] { display: none; }
+    body[data-lang="en"] [lang="en"] { display: initial; }
+    body[data-lang="es"] [lang="es"] { display: initial; }
+
+    .muted { color: var(--muted); }
+    .list-tight li { margin: 6px 0 }
+    .footer { margin-top: 24px; font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body data-lang="en">
+  <div class="container">
+    <div class="toolbar">
+      <div class="badge">
+        <span lang="en">jaguilar@ai-context-ops~/aaxis-ai % : Context Design & Agentic</span>
+        <span lang="es">jaguilar@ai-context-ops~/aaxis-ai % : Diseño de Contexto & Despliegue Agéntico</span>
+      </div>
+      <div class="actions">
+        <button id="lang-btn" class="icon-btn" type="button" aria-label="Toggle language">
+          <span class="lang-icon">🌐</span>
+          <span class="lang-text">ES</span>
+        </button>
+      </div>
+    </div>
+
+    <header class="card">
+      <h1>
+        <span lang="en">Context Design & Agentic Deployment</span>
+        <span lang="es">Diseño de Contexto y Despliegue con Agentes</span>
+      </h1>
+      <p class="muted">
+        <span lang="en">Field notes from an R&amp;D run where agents did the heavy lifting — and context did the thinking.</span>
+        <span lang="es">Notas de campo de un despliegue I+D donde los agentes hicieron el trabajo pesado — y el contexto puso el pensamiento.</span>
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>
+        <span lang="en">1) Why context first</span>
+        <span lang="es">1) Por qué primero el contexto</span>
+      </h2>
+      <p>
+        <span lang="en">Agent quality scales with <em>context quality</em>. Before code, we shape artifacts: principles, constraints, routes, credentials boundaries, and deliverables. This trims hallucinations and keeps execution verifiable.</span>
+        <span lang="es">La calidad del agente escala con la <em>calidad del contexto</em>. Antes del código, definimos artefactos: principios, restricciones, rutas, límites de credenciales y entregables. Así reducimos alucinaciones y mantenemos ejecución verificable.</span>
+      </p>
+      <ul class="list-tight">
+        <li>
+          <span lang="en"><strong>Atomic tasks</strong> with explicit checks (exit criteria, validation commands).</span>
+          <span lang="es"><strong>Tareas atómicas</strong> con verificaciones explícitas (criterios de salida, comandos de validación).</span>
+        </li>
+        <li>
+          <span lang="en"><strong>Everything in Git</strong>: IaC, GitOps, docs, and specs.</span>
+          <span lang="es"><strong>Todo en Git</strong>: IaC, GitOps, documentación y especificaciones.</span>
+        </li>
+        <li>
+          <span lang="en"><strong>No side-effects by default</strong>: plan, show, and diff before apply.</span>
+          <span lang="es"><strong>Sin efectos colaterales por defecto</strong>: plan, show y diff antes de aplicar.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span lang="en">2) Hooks & session state</span>
+        <span lang="es">2) Hooks y estado de sesión</span>
+      </h2>
+      <p>
+        <span lang="en"><strong>Hooks</strong> are small automations the editor fires on specific moments (e.g., on-open, before-run, after-generate). We use them to persist/restore state and to guardrails commands.</span>
+        <span lang="es">Los <strong>hooks</strong> son automatizaciones que dispara el editor en momentos específicos (ej., on-open, before-run, after-generate). Los usamos para persistir/restaurar estado y para aplicar barandas en comandos.</span>
+      </p>
+      <ul class="list-tight">
+        <li>
+          <span lang="en"><code>on-open</code>: restore session (spec path, repo routes, cluster.</span>
+          <span lang="es"><code>on-open</code>: restaurar sesión (ruta del spec, rutas del repo, clúster).</span>
+        </li>
+        <li>
+          <span lang="en"><code>before-run</code>: inject env and read-only policies.</span>
+          <span lang="es"><code>before-run</code>: inyectar entorno y políticas de solo lectura.</span>
+        </li>
+        <li>
+          <span lang="en"><code>after-generate</code>: run linters, fmt, and create a short diff card.</span>
+          <span lang="es"><code>after-generate</code>: ejecutar linters, fmt y crear una tarjeta de diff corta.</span>
+        </li>
+      </ul>
+      <p class="muted">
+        <span lang="en">Inspired by session APIs (checkpointed stages, automatic persistence &amp; restore).</span>
+        <span lang="es">Inspirado en APIs de sesión (etapas con checkpoints, persistencia y restauración automática).</span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span lang="en">3) Sub‑agents & routing</span>
+        <span lang="es">3) Sub‑agentes y ruteo</span>
+      </h2>
+      <div class="grid two">
+        <div>
+          <h3><span lang="en">/enrich-tasks</span><span lang="es">/enrich-tasks</span></h3>
+          <p>
+            <span lang="en"><span class="kbd">/enrich-tasks</span> injects metadata into task templates so the router can pick the right sub‑agent.</span>
+            <span lang="es"><span class="kbd">/enrich-tasks</span> inyecta metadatos en las plantillas de tareas para que el router elija el sub‑agente correcto.</span>
+          </p>
+          <pre><code>enrich: injects metadata into the task template — metadata that helps decide which subagent to call. It works well, but it’s WIP — refining selection weights.</code></pre>
+        </div>
+        <div>
+          <h3><span lang="en">/diagnose-task</span><span lang="es">/diagnose-task</span></h3>
+          <p>
+            <span lang="en">Reads the metadata, scores candidates, picks the sub‑agent, shows the plan, and runs <em>read‑only</em> checks first.</span>
+            <span lang="es">Lee los metadatos, puntúa candidatos, elige el sub‑agente, muestra el plan y ejecuta primero verificaciones de <em>solo lectura</em>.</span>
+          </p>
+        </div>
+      </div>
+      <hr/>
+      <div class="grid two">
+        <div>
+          <h3><span lang="en">Sub‑agents</span><span lang="es">Sub‑agentes</span></h3>
+          <ul class="list-tight">
+            <li><strong>terraform-architect</strong> — <span lang="en">T0–T2: fmt/init/validate/plan/show (never apply)</span><span lang="es">T0–T2: fmt/init/validate/plan/show (nunca apply)</span></li>
+            <li><strong>devops-developer</strong> — <span lang="en">containers, CI steps, local tooling</span><span lang="es">contenedores, pasos CI, tooling local</span></li>
+            <li><strong>gitops-operator</strong> — <span lang="en">Flux/K8s: drift, status, reconcile plan</span><span lang="es">Flux/K8s: drift, status, plan de reconciliación</span></li>
+            <li><strong>aws-troubleshooter</strong> — <span lang="en">inspect logs, policies, network paths</span><span lang="es">inspección de logs, políticas y rutas de red</span></li>
+            <li><strong>gcp-troubleshooter</strong> — <span lang="en">GKE/Cloud Run, NAT, IAM, certs</span><span lang="es">GKE/Cloud Run, NAT, IAM, certificados</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3><span lang="en">Routing signals</span><span lang="es">Señales de ruteo</span></h3>
+          <ul class="list-tight">
+            <li><span lang="en"><code>task.kind</code> (terraform|gitops|k8s|cloud)</span><span lang="es"><code>task.kind</code> (terraform|gitops|k8s|cloud)</span></li>
+            <li><span lang="en"><code>repo.path</code>, <code>spec.root</code>, <code>cluster</code></span><span lang="es"><code>repo.path</code>, <code>spec.root</code>, <code>cluster</code></span></li>
+            <li><span lang="en"><code>risk.level</code> (read-only → apply)</span><span lang="es"><code>risk.level</code> (solo lectura → apply)</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span lang="en">4) Minimal workflow</span>
+        <span lang="es">4) Flujo mínimo</span>
+      </h2>
+      <ol>
+        <li>
+          <span lang="en"><strong>Specify</strong> with clear artifacts (principles, routes, outputs).</span>
+          <span lang="es"><strong>Especificar</strong> con artefactos claros (principios, rutas, salidas).</span>
+        </li>
+        <li>
+          <span lang="en"><strong>Enrich</strong> tasks with routing metadata.</span>
+          <span lang="es"><strong>Enriquecer</strong> tareas con metadatos de ruteo.</span>
+        </li>
+        <li>
+          <span lang="en"><strong>Diagnose</strong> to choose the sub‑agent and preview actions (read‑only).</span>
+          <span lang="es"><strong>Diagnosticar</strong> para elegir sub‑agente y previsualizar acciones (solo lectura).</span>
+        </li>
+        <li>
+          <span lang="en"><strong>Execute</strong> guarded steps; require explicit confirmation before any apply.</span>
+          <span lang="es"><strong>Ejecutar</strong> pasos con barandas; pedir confirmación explícita antes de cualquier apply.</span>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="footer">
+      <span lang="en">Made with care. Toggle the globe to switch language.</span>
+      <span lang="es">Hecho con cuidado. Pulsa el globo para cambiar de idioma.</span>
+    </footer>
+  </div>
+
+  <script>
+    // Language toggler (persists preference)
+    function setLang(lang) {
+      const body = document.body;
+      const btnText = document.querySelector('.lang-text');
+      const icon = document.querySelector('.lang-icon');
+      body.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang);
+      if (lang === 'en') { btnText.textContent = 'ES'; icon.textContent = '🌐'; }
+      else { btnText.textContent = 'EN'; icon.textContent = '🌐'; }
+      localStorage.setItem('lang', lang);
+    }
+    function toggleLang() {
+      const current = document.body.getAttribute('data-lang') || 'en';
+      const next = current === 'en' ? 'es' : 'en';
+      setLang(next);
+    }
+    function loadLang() {
+      const saved = localStorage.getItem('lang') || 'en';
+      setLang(saved);
+    }
+    document.getElementById('lang-btn').addEventListener('click', toggleLang);
+    loadLang();
+  </script>
+</body>
+</html>
