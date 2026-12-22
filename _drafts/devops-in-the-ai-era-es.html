@@ -1,0 +1,133 @@
+---
+title: "sudo devops upgrade?"
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sudo devops upgrade?</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+    }
+    header {
+      text-align: center;
+      padding: 2rem 0 1rem;
+    }
+    header h3 {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 1rem;
+      font-size: 1.2rem;
+      font-family: 'Courier New', Courier, monospace;
+      background-color: #1e1e1e;
+      color: #e0e0e0;
+      padding: 0.5rem 1rem;
+      border: 1px solid #333;
+      border-radius: 4px;
+      text-align: left;
+    }
+    header p.meta {
+      margin-top: 0.5rem;
+      color: #777;
+      font-size: 0.9rem;
+    }
+    article {
+      padding: 1rem 0;
+    }
+    h2 {
+      color: #2c3e50;
+      margin-top: 2rem;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #e1e1e1;
+      margin: 2rem 0;
+    }
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.2rem;
+    }
+    .links {
+      margin: 2rem 0;
+      padding: 1rem;
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+    .links ul {
+      padding-left: 1rem;
+    }
+    .footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: #999;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h3>jaguilar@ai-agent ~/aaxis-io % sudo devops upgrade?</h3>
+    </header>
+    <article>
+      <p>Hola, soy Jorge, parte del equipo DevOps en AAXIS.io. Últimamente me siento como un surfista frente a un mar de tecnologías que cambian de nombre cada semana. Ayer veíamos “servidores MCP”; hoy alguien ya los llama “herramientas/extensiones”. Las eras ya no duran siglos: duran semanas.</p>
+      <hr />
+      <h2>La Era del Copiar-Pegar</h2>
+      <p>Empecé con el clásico  estilo copiar pegar: lanzaba código en ChatGPT y tomaba la respuesta. Servía para olvidarme de esos scripts batch rutinarios y aburridos, o para recordar ese típico comando de git cuando todo se rompe; pero no para pipelines ni módulos Terraform más complejos.</p>
+      <h2>La Edad del vibeCode</h2>
+      <p>El vibeCode nació casi como un grito colectivo de quienes escribimos código: “quiero conversar con la IA y que edite mis archivos locales en el acto”. Al principio era sólo eso: un espacio dentro de VS Code donde podía chatear con el modelo y ver cómo modificaba mis archivos al vuelo. Pero en cuestión de meses dejó de ser simplemente un IDE con un chatbot; empezó a tragarse flujos completos de trabajo y a sugerir refactors.</p>
+      <h2>La Fiebre del MCP</h2>
+      <p>En ese caldo de cultivo aparecieron los MCP (Protocolos de Contexto de Modelo), que son como adaptadores que convierten el modelo en un aliado atento a los detalles.</p>
+      <p>Para mí, los MCP son un prototipo aproximado de la era agentica: un futuro donde las herramientas actúan como compañeros de equipo autónomos. Actualmente son un caos: archivos de configuración, instalaciones, y nada funciona a la primera. Aun así, este primer borrador ya me permite trabajar más rápido y con mucha más precisión. Aquí les dejo algunos que he estado usando:</p>
+      <ul>
+        <li><strong>kubernetes mcp server:</strong> digo “get pods prod” y ejecuta kubectl por mí.</li>
+        <li><strong>sequential thinking:</strong> obliga al modelo a exponer cada paso de razonamiento.</li>
+        <li><strong>postgres mcp:</strong> consultas a bases de datos.</li>
+        <li><strong>context7:</strong> resume la documentación interna y evita flags inventados.</li>
+      </ul>
+      <p>Además de automatizar, estos MCPs generan su propia cadena de pensamiento, lo que me permite revisar por qué el modelo llega a cada conclusión y descubrir nuevas rutas técnicas para resolver problemas o exprimir herramientas que uso a diario. Además, obtengo información que puedo contrastar desde distintos ángulos y niveles de detalle —y transmitirla de forma clara, adaptándome a quien me la solicite.</p>
+      <h2>La Cruzada Anti-Alucinaciones</h2>
+      <p>Los LLM siguen imaginando cosas. Pero el nuevo “mejor amigo del hombre” son los “Markdowns”. Básicamente, son fuentes claras de ejecución y de explicación de cada cambio. Aunque ayudan a contenerlas, no eliminan por completo las alucinaciones. Aun así, siento que los LLM se comportan con más coherencia entre la ejecución y los resultados.</p>
+      <h2>The Memory-can Dream</h2>
+      <p>Los modelos olvidan. Por eso mantengo un archivo <em>ia-context.md</em> en el que le pido al LLM que registre periódicamente las lecciones clave que vamos aprendiendo; lo incluyo al inicio de cada sesión y así evito repetir búsquedas. Es un recurso sencillo, pero muy efectivo cuando el límite de tokens aprieta.</p>
+      <p>Además, esta dinámica me ha obligado a documentar mejor cada repositorio: antes de ponerme a trabajar, le pido al LLM que lea los README y los demás archivos Markdown; de esa forma arranca con el contexto adecuado sin necesidad de recorrer todo el repo ni saltar directamente a los archivos más específicos. Esa documentación se traduce en un ahorro inmediato de tokens, porque evita repetir información básica en cada prompt.</p>
+      <h2>Cuotas y límites: El día día...</h2>
+      <p>Cuando usas esto a diario, los topes de una suscripción vuelan. ChatGPT ha reducido los límites de uso en sus planes de pago; Claude también impuso nuevas restricciones para sus cuentas Plus y Max; y Cursor desató una polémica al recortar sus cuotas también.</p>
+      <p>¿Tienes algún truco para exprimir tokens sin romper el chanchito? ¡Cuéntamelo!</p>
+      <h2>El futuro</h2>
+      <p>ChatGPT 5!!!!</p>
+      <p>MCPs, MCPs, MCPs — Steve Ballmer #mode.</p>
+      <p>Mi siguiente experimento es crear un MCP para el AWS CLI que ejecute comandos cloud con control granular: adiós a las interminables listas de comandos batch cada vez que necesito validar algo.</p>
+      <p>¿Te animas a probarlo? También puedo compartir mi rule set Markdown para Cursor si te interesa.</p>
+      <div class="links">
+        <h3>Enlaces útiles</h3>
+        <ul>
+          <li><a href="https://github.com/containers/kubernetes-mcp-server" target="_blank" rel="noopener">kubernetes-mcp-server</a></li>
+          <li><a href="https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking" target="_blank" rel="noopener">sequentialthinking (ModelContextProtocol)</a></li>
+          <li><a href="https://github.com/crystaldba/postgres-mcp" target="_blank" rel="noopener">postgres-mcp</a></li>
+          <li><a href="https://github.com/upstash/context7" target="_blank" rel="noopener">context7</a></li>
+        </ul>
+      </div>
+    </article>
+    <div class="footer">
+      <p>La tecnología rebautiza todo cada semana, pero el objetivo no cambia: automatizar sin perder el control.</p>
+    </div>
+  </div>
+</body>
+</html>
